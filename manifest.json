@@ -1,0 +1,26 @@
+{
+  "name": "RM Complejo Deportivo",
+  "short_name": "RM Complejo",
+  "description": "Reservas online de Fútbol 5 y Pádel, Mercado Pago y La Vaquita Digital.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b16",
+  "theme_color": "#050b16",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

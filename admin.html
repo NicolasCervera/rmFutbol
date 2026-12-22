@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Admin — RM Complejo Deportivo</title>
+
+  <link rel="manifest" href="./manifest-admin.json" />
+  <meta name="theme-color" content="#050b16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RM Admin" />
+  <link rel="apple-touch-icon" href="./icon-admin-192.png" />
+
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1143,6 +1152,70 @@
         cargarDashboard();
       }
     }
+  </script>
+
+  <!-- BANNER INSTALAR APP (PWA) -->
+  <div id="pwaInstallBar" style="display:none; position:fixed; top:12px; left:50%; transform:translateX(-50%); width:calc(100% - 24px); max-width:490px; z-index:95; background:linear-gradient(135deg,#0d2346,#071326); border:1.5px solid rgba(117,170,219,0.55); border-radius:16px; padding:11px 13px; box-shadow:0 16px 36px rgba(0,0,0,0.65); align-items:center; justify-content:space-between; gap:10px;">
+    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+      <div style="width:38px; height:38px; flex-shrink:0; border-radius:10px; background:linear-gradient(135deg,#75aadb,#1d4ed8); display:grid; place-items:center; font-weight:900; font-size:14px; color:#fff;">RM</div>
+      <div style="min-width:0;">
+        <strong style="display:block; font-size:13px; color:#fff;">Instalar RM en tu celular</strong>
+        <small id="pwaInstallSub" style="display:block; font-size:11px; color:#cbd5e1;">Acceso directo sin abrir el navegador</small>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button id="btnPwaInstall" style="background:#10b981; color:#050b16; border:none; border-radius:10px; padding:8px 12px; font-family:inherit; font-weight:800; font-size:12px; cursor:pointer;">Instalar</button>
+      <button onclick="cerrarBannerPwa()" style="background:rgba(255,255,255,0.1); color:#fff; border:none; border-radius:8px; padding:7px 9px; font-size:12px; cursor:pointer;">✕</button>
+    </div>
+  </div>
+
+  <script>
+    (function initPWA() {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone || sessionStorage.getItem('rm_pwa_closed') === '1') return;
+
+      const bar = document.getElementById('pwaInstallBar');
+      const btn = document.getElementById('btnPwaInstall');
+      const sub = document.getElementById('pwaInstallSub');
+      let deferredPrompt = null;
+
+      window.cerrarBannerPwa = function () {
+        bar.style.display = 'none';
+        sessionStorage.setItem('rm_pwa_closed', '1');
+      };
+
+      // Android / Chrome / Edge
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        bar.style.display = 'flex';
+      });
+
+      btn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') bar.style.display = 'none';
+          deferredPrompt = null;
+        } else {
+          alert('En iPhone (Safari): tocá el botón Compartir (⬆️ abajo) y elegí "Agregar a inicio".');
+        }
+      });
+
+      // iPhone / iPad (Safari no dispara beforeinstallprompt)
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIOS) {
+        sub.textContent = 'Tocá Compartir ⬆️ → Agregar a inicio';
+        btn.textContent = 'Cómo';
+        setTimeout(() => { bar.style.display = 'flex'; }, 1800);
+      }
+    })();
   </script>
 </body>
 </html>
