@@ -671,25 +671,26 @@
       </div>
     </section>
 
-    <!-- TAB 2: MIS ALQUILERES (NUEVA SOLAPA UNIFICADA FÚTBOL 5 + PÁDEL) -->
+    <!-- TAB 2: MIS ALQUILERES -->
     <section id="tab-alquileres" class="tab-section">
       <div class="card">
         <div class="card-title">
           <span>📋 Mis Alquileres</span>
-          <button class="copy-mini" onclick="cargarMisAlquileres()">Actualizar</button>
+          <button class="copy-mini" onclick="cargarMisAlquileres(false)">Actualizar</button>
         </div>
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
-          Acá ves tus reservas de <strong>Fútbol 5 y Pádel</strong>, el estado de tu pago en Mercado Pago y podés abonar saldos pendientes.
+          Ingresá tu número de celular para ver tus reservas de <strong>Fútbol 5 y Pádel</strong>, el estado de tu pago y abonar saldos pendientes.
         </p>
         <div style="display:flex; gap:8px;">
-          <input id="alquileresSearchInput" placeholder="Buscar por WhatsApp o código (RM-... / PD-...)" />
+          <input id="alquileresSearchInput" type="tel" placeholder="Tu celular (ej: 3875123456)"
+            onkeydown="if(event.key==='Enter') buscarAlquileresManual()" />
           <button class="btn btn-primary" style="width:auto; padding:0 16px;" onclick="buscarAlquileresManual()">Buscar</button>
         </div>
       </div>
 
       <div id="misAlquileresList">
         <div class="card" style="text-align:center; color:var(--muted); padding:22px;">
-          Todavía no tenés alquileres guardados en este celular. Ingresá tu WhatsApp arriba si reservaste desde otro dispositivo.
+          Ingresá tu número de celular arriba para ver tus alquileres de Fútbol 5 y Pádel.
         </div>
       </div>
     </section>
@@ -783,7 +784,7 @@
   <!-- BOTTOM NAV (5 PESTAÑAS) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="navBtnAgenda" onclick="switchTab('agenda', this)"><span id="navSportIcon">⚽</span>Turnos</button>
-    <button class="nav-btn" id="navBtnAlquileres" onclick="switchTab('alquileres', this); cargarMisAlquileres();">
+    <button class="nav-btn" id="navBtnAlquileres" onclick="switchTab('alquileres', this); cargarMisAlquileres(true);">
       <span>📋</span>Alquileres
       <span class="nav-badge" id="badgeAlquileres" style="display:none;">0</span>
     </button>
@@ -895,7 +896,7 @@
       <div style="background:rgba(117,170,219,0.16); border:1px dashed var(--accent); padding:10px; border-radius:14px; font-size:24px; font-weight:900; letter-spacing:2px; margin-bottom:10px;" id="exitoCodigo">RM-0000</div>
       <div style="background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.45); padding:9px; border-radius:12px; font-size:12.5px; color:#fde68a; margin-bottom:14px;">
         👑 Tu PIN de Capitán es <strong id="exitoCapPin" style="font-size:15px;">0000</strong><br>
-        <small style="color:#cbd5e1;">Guardado en este celu. Podés ver tu reserva siempre en <strong>Mis Alquileres</strong>.</small>
+        <small style="color:#cbd5e1;">Guardado en este celu. Podés ver tu reserva siempre en <strong>Mis Alquileres</strong> ingresando tu celular.</small>
       </div>
       <button class="btn btn-primary" style="margin-bottom:8px;" onclick="irAMisAlquileresDesdeExito()">📋 Ver en Mis Alquileres</button>
       <button class="btn btn-gold" style="margin-bottom:8px;" onclick="irAVaquitaRecienCreada()">💸 Abrir La Vaquita del Partido</button>
@@ -968,26 +969,14 @@
       iaEstado: ''
     };
 
-    // ====== STORAGE LOCAL PARA MIS ALQUILERES ======
-    function getSavedTurnoIds() {
-      try {
-        const arr = JSON.parse(localStorage.getItem('rm_mis_turnos') || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
-    }
+    // Limpiar cualquier historial viejo que haya quedado guardado en el navegador
+    localStorage.removeItem('rm_mis_turnos');
+    localStorage.removeItem('rm_mi_tel');
 
-    function guardarTurnoEnDispositivo(turnoId, telefono, capitanPin) {
-      if (turnoId) {
+    function guardarPinCapitanLocal(turnoId, capitanPin) {
+      if (turnoId && capitanPin) {
         const id = String(turnoId).trim().toUpperCase();
-        const list = getSavedTurnoIds();
-        if (!list.includes(id)) {
-          list.unshift(id);
-          localStorage.setItem('rm_mis_turnos', JSON.stringify(list.slice(0, 30)));
-        }
-        if (capitanPin) localStorage.setItem('rm_cap_' + id, String(capitanPin));
-      }
-      if (telefono && String(telefono).replace(/\D/g, '').length >= 6) {
-        localStorage.setItem('rm_mi_tel', String(telefono).trim());
+        localStorage.setItem('rm_cap_' + id, String(capitanPin));
       }
     }
 
@@ -1035,14 +1024,13 @@
     function elegirDeporteInicial(dep) {
       document.getElementById('welcomeScreen').classList.add('hidden');
       cambiarDeporte(dep);
-      cargarMisAlquileres(true);
     }
 
     function entrarAMisAlquileresDesdePortada() {
       document.getElementById('welcomeScreen').classList.add('hidden');
       switchTab('alquileres', document.getElementById('navBtnAlquileres'));
       cargarAgenda();
-      cargarMisAlquileres();
+      cargarMisAlquileres(true);
     }
 
     function applySportTheme(dep) {
@@ -1243,12 +1231,6 @@
       document.getElementById('mHora').textContent = `${String(hora).padStart(2, '0')}:00 hs`;
       document.getElementById('rDuracion').value = '1';
 
-      // Precargar teléfono si ya reservó antes
-      const savedTel = localStorage.getItem('rm_mi_tel');
-      if (savedTel && !document.getElementById('rTelefono').value) {
-        document.getElementById('rTelefono').value = savedTel;
-      }
-
       // Mostrar u ocultar opción de Mercado Pago según configuración del Admin
       const optMP = document.getElementById('optMercadoPago');
       optMP.style.display = mpActivo ? 'block' : 'none';
@@ -1376,6 +1358,7 @@
       const telefono = document.getElementById('rTelefono').value.trim();
       const metodoPago = document.getElementById('rMetodo').value;
       if (!cliente || !telefono) return showToast('Completá tu nombre y WhatsApp', true);
+      if (telefono.replace(/\D/g, '').length < 8) return showToast('Ingresá un número de WhatsApp válido (mín. 8 dígitos)', true);
 
       btn.disabled = true;
       btn.textContent = metodoPago === 'MERCADO_PAGO'
@@ -1405,8 +1388,8 @@
         });
         if (!res.ok) return showToast(res.error, true);
 
-        STATE.ultimoTurno = res.turno;
-        guardarTurnoEnDispositivo(res.turno.turnoId, telefono, res.turno.capitanPin);
+        STATE.ultimoTurno = { ...res.turno, telefono };
+        guardarPinCapitanLocal(res.turno.turnoId, res.turno.capitanPin);
 
         // Si eligió Mercado Pago, redirigir al Checkout Pro oficial
         if (metodoPago === 'MERCADO_PAGO' && res.mp && res.mp.initPoint) {
@@ -1416,9 +1399,8 @@
         }
 
         cerrarModal('modalReserva');
-        abrirModalExito(res.turno);
+        abrirModalExito(STATE.ultimoTurno);
         cargarAgenda();
-        cargarMisAlquileres(true);
       } catch (e) {
         showToast('Error al reservar. Intentá de nuevo.', true);
       } finally {
@@ -1460,32 +1442,38 @@
     function irAMisAlquileresDesdeExito() {
       cerrarModal('modalExito');
       switchTab('alquileres', document.getElementById('navBtnAlquileres'));
-      cargarMisAlquileres();
+      if (STATE.ultimoTurno && STATE.ultimoTurno.telefono) {
+        document.getElementById('alquileresSearchInput').value = STATE.ultimoTurno.telefono;
+        cargarMisAlquileres(false);
+      } else {
+        cargarMisAlquileres(true);
+      }
     }
 
-    // ====== MIS ALQUILERES (FÚTBOL 5 + PÁDEL + PAGO DE SALDO MP) ======
-    async function cargarMisAlquileres(silencioso, extraQuery) {
+    // ====== MIS ALQUILERES (SIEMPRE VACÍO HASTA QUE INGRESE SU CELULAR) ======
+    async function cargarMisAlquileres(silencioso) {
       const box = document.getElementById('misAlquileresList');
-      const savedIds = getSavedTurnoIds();
-      const savedTel = localStorage.getItem('rm_mi_tel') || '';
-      const q = String(extraQuery || '').trim();
+      const badge = document.getElementById('badgeAlquileres');
+      const input = document.getElementById('alquileresSearchInput');
+      const q = input ? input.value.trim() : '';
 
-      let payload = { action: 'getMisAlquileres', turnoIds: savedIds, telefono: savedTel };
-      if (q) {
-        if (/^(RM-|PD-)/i.test(q)) {
-          payload.turnoId = q.toUpperCase();
-        } else {
-          payload.telefono = q;
-          localStorage.setItem('rm_mi_tel', q);
-        }
+      badge.style.display = 'none';
+
+      if (!q) {
+        STATE.alquileres = [];
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
+          Ingresá tu número de celular arriba para ver tus alquileres de Fútbol 5 y Pádel.
+        </div>`;
+        return;
       }
 
-      if (!savedIds.length && !payload.telefono && !payload.turnoId) {
-        if (!silencioso) {
-          box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
-            Todavía no tenés alquileres guardados en este celular. Ingresá tu WhatsApp o código arriba para buscarlos.
-          </div>`;
-        }
+      const soloDigitos = q.replace(/\D/g, '');
+      if (soloDigitos.length < 8) {
+        STATE.alquileres = [];
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
+          Ingresá tu número de celular completo (mínimo 8 dígitos, ej: <strong>3875123456</strong>).
+        </div>`;
+        if (!silencioso) showToast('Ingresá tu celular completo (mín. 8 dígitos)', true);
         return;
       }
 
@@ -1494,18 +1482,14 @@
       }
 
       try {
-        const res = await apiCall(payload);
+        const res = await apiCall({
+          action: 'getMisAlquileres',
+          turnoIds: [],
+          telefono: soloDigitos
+        });
         if (!res.ok) throw new Error(res.error);
         STATE.alquileres = res.alquileres || [];
-
-        const activosCount = STATE.alquileres.filter(a => a.esProximo).length;
-        const badge = document.getElementById('badgeAlquileres');
-        badge.style.display = activosCount ? 'block' : 'none';
-        badge.textContent = activosCount;
-
-        if (!silencioso || document.getElementById('tab-alquileres').classList.contains('active')) {
-          renderMisAlquileres();
-        }
+        renderMisAlquileres();
       } catch (err) {
         if (!silencioso) {
           box.innerHTML = '<div class="card" style="text-align:center; color:#fca5a5;">No se pudieron cargar tus alquileres.</div>';
@@ -1515,15 +1499,18 @@
 
     function buscarAlquileresManual() {
       const q = document.getElementById('alquileresSearchInput').value.trim();
-      if (!q) return showToast('Ingresá tu WhatsApp o el código de turno', true);
-      cargarMisAlquileres(false, q);
+      if (!q) {
+        cargarMisAlquileres(true);
+        return showToast('Ingresá tu número de celular para buscar', true);
+      }
+      cargarMisAlquileres(false);
     }
 
     function renderMisAlquileres() {
       const box = document.getElementById('misAlquileresList');
       if (!STATE.alquileres.length) {
         box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
-          No encontramos reservas con esos datos. Si reservaste recién, probá buscar con el WhatsApp que cargaste.
+          No encontramos reservas asociadas a ese número de celular. Verificá que sea el mismo que usaste al reservar.
         </div>`;
         return;
       }
@@ -1613,7 +1600,7 @@
         showToast('Estado en Mercado Pago: ' + (res.mpStatus || 'pendiente'), true);
       }
       cargarAgenda();
-      cargarMisAlquileres();
+      cargarMisAlquileres(false);
     }
 
     function consultarAlquilerWsp(turnoId, deporte, fecha, hora) {
@@ -1632,28 +1619,29 @@
       document.getElementById('welcomeScreen').classList.add('hidden');
       window.history.replaceState({}, document.title, window.location.pathname);
 
-      if (turnoId) guardarTurnoEnDispositivo(turnoId, '', '');
       const depInferido = turnoId.startsWith('PD') ? 'PADEL' : 'FUTBOL';
       applySportTheme(depInferido);
       switchTab('alquileres', document.getElementById('navBtnAlquileres'));
 
       if (mpResult === 'failure') {
-        showToast('❌ El pago no se completó. Podés reintentar desde Mis Alquileres.', true);
+        showToast('❌ El pago no se completó. Ingresá tu celular en Mis Alquileres para reintentar.', true);
         await cargarAgenda();
-        await cargarMisAlquileres();
         return;
       }
 
       showToast('🔄 Verificando tu pago con Mercado Pago...');
       const res = await apiCall({ action: 'verificarPagoMP', turnoId, paymentId });
       await cargarAgenda();
-      await cargarMisAlquileres();
 
       if (res.ok && res.turno) {
         if (res.turno.deporte && res.turno.deporte !== STATE.deporte) {
           applySportTheme(res.turno.deporte);
         }
-        guardarTurnoEnDispositivo(res.turno.turnoId, res.turno.telefono, res.turno.capitanPin);
+        guardarPinCapitanLocal(res.turno.turnoId, res.turno.capitanPin);
+        if (res.turno.telefono) {
+          document.getElementById('alquileresSearchInput').value = res.turno.telefono;
+          await cargarMisAlquileres(false);
+        }
         if (res.aprobado) {
           abrirModalExito(
             res.turno,
@@ -1664,7 +1652,7 @@
           showToast('⏳ Tu pago está pendiente de acreditación. Te avisaremos en Mis Alquileres.', true);
         }
       } else {
-        showToast(res.error || 'No pudimos verificar el pago todavía. Tocá "Ya pagué, verificar" en Mis Alquileres.', true);
+        showToast(res.error || 'No pudimos verificar el pago todavía. Ingresá tu celular en Mis Alquileres y tocá "Ya pagué, verificar".', true);
       }
     }
 
@@ -1951,7 +1939,6 @@
       const depInferido = vqParam.toUpperCase().startsWith('PD') || vqParam.toUpperCase().startsWith('FIJOP') ? 'PADEL' : 'FUTBOL';
       applySportTheme(depInferido);
       cargarAgenda().then(() => abrirVaquitaPorCodigo(vqParam));
-      cargarMisAlquileres(true);
     }
   </script>
 
