@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RM Complejo Deportivo — Fútbol 5 & Pádel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050b16;
+      --surface: rgba(13, 25, 45, 0.8);
+      --border: rgba(117, 170, 219, 0.24);
+      --accent: #75aadb;
+      --accent-bright: #9bd0ff;
+      --accent-2: #10b981;
+      --oro: #fbbf24;
+      --cesped: #10b981;
+      --rojo: #ef4444;
+      --lluvia: #38bdf8;
+      --mp-blue: #009ee3;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --glow-1: rgba(117, 170, 219, 0.28);
+      --glow-2: rgba(16, 185, 129, 0.2);
+      --hero-bg: linear-gradient(165deg, #0d2346 0%, #071326 68%, #040b18 100%);
+      --ribbon: linear-gradient(90deg, #75aadb 0%, #ffffff 50%, #75aadb 100%);
+      --chip-active: linear-gradient(155deg, #8bc4f4 0%, #3b82f6 58%, #1d4ed8 100%);
+      --chip-shadow: rgba(59, 130, 246, 0.65);
+      --crest-bg: linear-gradient(135deg, #75aadb, #1e3a8a);
+    }
+
+    /* TEMA DINÁMICO PARA PÁDEL (WPT / PREMIER PADEL) */
+    body.theme-padel {
+      --bg: #040918;
+      --surface: rgba(12, 23, 52, 0.82);
+      --border: rgba(56, 189, 248, 0.28);
+      --accent: #38bdf8;
+      --accent-bright: #d9f99d;
+      --accent-2: #c8ff00;
+      --oro: #d9f99d;
+      --glow-1: rgba(37, 99, 235, 0.36);
+      --glow-2: rgba(200, 255, 0, 0.16);
+      --hero-bg: linear-gradient(165deg, #0b1e54 0%, #071232 68%, #04091a 100%);
+      --ribbon: linear-gradient(90deg, #2563eb 0%, #c8ff00 50%, #2563eb 100%);
+      --chip-active: linear-gradient(155deg, #38bdf8 0%, #2563eb 65%, #1d4ed8 100%);
+      --chip-shadow: rgba(56, 189, 248, 0.6);
+      --crest-bg: linear-gradient(135deg, #2563eb, #0284c7);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% -5%, var(--glow-1), transparent 45%),
+                  radial-gradient(circle at 85% 0%, var(--glow-2), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 94px;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+
+    .floodlights {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: conic-gradient(from 150deg at 10% -10%, rgba(155,208,255,0.12), transparent 35deg),
+                  conic-gradient(from 180deg at 90% -10%, rgba(155,208,255,0.12), transparent 35deg);
+    }
+
+    /* ==========================================
+       PORTADA SELECTOR DE CANCHA (FÚTBOL 5 / PÁDEL)
+       ========================================== */
+    .welcome-screen {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at 18% 0%, rgba(117,170,219,0.28), transparent 45%),
+                  radial-gradient(circle at 85% 100%, rgba(200,255,0,0.14), transparent 45%),
+                  #040915;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .welcome-screen.hidden { display: none; }
+    .welcome-inner { width: 100%; max-width: 460px; animation: fadeIn 0.3s ease; }
+    .welcome-head { text-align: center; margin-bottom: 18px; }
+    .welcome-crest {
+      width: 62px; height: 62px; margin: 0 auto 12px; border-radius: 18px;
+      background: linear-gradient(135deg, #75aadb, #1e3a8a);
+      border: 2px solid rgba(255,255,255,0.4);
+      display: grid; place-items: center; font-weight: 900; font-size: 22px;
+      box-shadow: 0 12px 28px rgba(117,170,219,0.35); position: relative;
+    }
+    .welcome-crest::after {
+      content: '★★★'; position: absolute; top: -11px; font-size: 10px;
+      color: #fbbf24; letter-spacing: 2px; text-shadow: 0 0 8px rgba(251,191,36,0.9);
+    }
+    .welcome-head h1 { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 5px; }
+    .welcome-head p { font-size: 13.5px; color: var(--muted); }
+
+    .sport-choice-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .sport-choice-card {
+      position: relative; border-radius: 22px; padding: 18px 16px 16px;
+      cursor: pointer; overflow: hidden; transition: transform 0.2s ease;
+      text-align: left; color: #fff; border: 1.5px solid rgba(255,255,255,0.18);
+    }
+    .sport-choice-card:active { transform: scale(0.98); }
+    .choice-futbol {
+      background: linear-gradient(145deg, #0d2a4d 0%, #071929 55%, #063b2d 100%);
+      border-color: rgba(16,185,129,0.5); box-shadow: 0 16px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .choice-futbol::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #75aadb 0%, #fff 50%, #75aadb 100%);
+    }
+    .choice-padel {
+      background: linear-gradient(145deg, #0d2260 0%, #081538 55%, #122d52 100%);
+      border-color: rgba(200,255,0,0.5); box-shadow: 0 16px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .choice-padel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #2563eb 0%, #c8ff00 50%, #2563eb 100%);
+    }
+    .choice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 2; }
+    .choice-icon {
+      width: 58px; height: 58px; flex-shrink: 0; border-radius: 18px;
+      display: grid; place-items: center; font-size: 32px;
+      background: rgba(5,11,22,0.55); border: 1px solid rgba(255,255,255,0.22);
+    }
+    .choice-padel .choice-icon { box-shadow: 0 0 22px rgba(200,255,0,0.28); border-color: rgba(200,255,0,0.5); }
+    .choice-futbol .choice-icon { box-shadow: 0 0 22px rgba(16,185,129,0.28); border-color: rgba(16,185,129,0.5); }
+    .choice-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.7px;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 5px; text-transform: uppercase;
+    }
+    .choice-futbol .choice-tag { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .choice-padel .choice-tag { background: rgba(200,255,0,0.18); color: #d9f99d; }
+    .sport-choice-card h2 { font-size: 22px; font-weight: 900; line-height: 1.1; margin-bottom: 4px; }
+    .sport-choice-card p { font-size: 12.5px; color: #cbd5e1; line-height: 1.35; }
+    .choice-cta {
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 12px; font-weight: 800;
+    }
+    .choice-futbol .choice-cta { color: #6ee7b7; }
+    .choice-padel .choice-cta { color: #d9f99d; }
+
+    /* ==========================================
+       APP PRINCIPAL
+       ========================================== */
+    .app-wrap { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 14px 14px 20px; }
+
+    /* Header */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .crest {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px;
+      background: var(--crest-bg); border: 1.5px solid rgba(255,255,255,0.35);
+      display: grid; place-items: center; font-weight: 900; font-size: 16px;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.35); position: relative;
+    }
+    .crest::after {
+      content: '★★★'; position: absolute; top: -9px; font-size: 9px;
+      color: var(--oro); letter-spacing: 2px; text-shadow: 0 0 8px rgba(251,191,36,0.9);
+    }
+    body.theme-padel .crest::after { content: '🎾'; font-size: 11px; top: -10px; letter-spacing: 0; }
+    .brand h1 { font-size: 18px; font-weight: 900; line-height: 1.1; }
+    .brand small {
+      display: block; color: var(--accent-bright); font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.7px; white-space: nowrap;
+    }
+    .live-pill {
+      flex-shrink: 0; white-space: nowrap;
+      background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45);
+      color: #6ee7b7; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .live-pill.rain { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.65); color: #bae6fd; }
+    .dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--cesped); animation: pulse 1.8s infinite; }
+    body.theme-padel .live-pill:not(.rain) {
+      background: rgba(200,255,0,0.14); border-color: rgba(200,255,0,0.48); color: #d9f99d;
+    }
+    body.theme-padel .live-pill:not(.rain) .dot-pulse { background: #c8ff00; }
+    .live-pill.rain .dot-pulse { background: var(--lluvia); animation: none; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.75); }
+      70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+
+    /* Switch Rápido de Deporte */
+    .sport-switcher {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(6, 14, 29, 0.85); border: 1px solid var(--border);
+      border-radius: 15px; padding: 5px; margin-bottom: 12px;
+    }
+    .sport-tab {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 13px; font-weight: 800; padding: 9px 10px; border-radius: 11px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s ease;
+    }
+    .sport-tab.active-futbol {
+      background: linear-gradient(135deg, #10b981, #059669); color: #04130f; box-shadow: 0 6px 16px rgba(16,185,129,0.35);
+    }
+    .sport-tab.active-padel {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.45); border: 1px solid rgba(200,255,0,0.55);
+    }
+
+    /* Banner Lluvia */
+    .rain-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(14,116,144,0.42), rgba(30,41,59,0.92));
+      border: 1px solid rgba(56,189,248,0.55); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .rain-banner.show { display: block; animation: fadeIn 0.25s ease; }
+    .rain-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .rain-banner p { font-size: 12.5px; color: #bae6fd; line-height: 1.35; margin-bottom: 9px; }
+
+    /* TARJETA 3D INTERACTIVA */
+    .stage-3d { perspective: 950px; margin-bottom: 14px; cursor: grab; }
+    .pitch-card {
+      position: relative; border-radius: 22px; background: var(--hero-bg);
+      border: 1px solid var(--border); padding: 18px 16px 14px;
+      transition: transform 0.18s ease-out, background 0.35s ease;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.18);
+      overflow: hidden; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pitch-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--ribbon); }
+    .rain-overlay {
+      display: none; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      background-image: repeating-linear-gradient(108deg, rgba(186,230,253,0.22) 0 1.5px, transparent 1.5px 22px);
+      background-size: 200% 200%; animation: rainFall 0.65s linear infinite;
+    }
+    .pitch-card.raining .rain-overlay { display: block; }
+    .pitch-card.raining .pitch-3d-floor, .pitch-card.raining .padel-3d-floor { filter: saturate(0.65) brightness(0.85); }
+    @keyframes rainFall { from { background-position: 0 0; } to { background-position: -32px 90px; } }
+
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; position: relative; z-index: 3; }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-tag {
+      display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.6px;
+      color: var(--oro); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35);
+      padding: 4px 9px; border-radius: 999px; margin-bottom: 8px; white-space: nowrap;
+    }
+    body.theme-padel .hero-tag { background: rgba(200,255,0,0.14); border-color: rgba(200,255,0,0.45); color: #d9f99d; }
+    .hero-info h2 { font-size: 21px; font-weight: 900; line-height: 1.12; margin-bottom: 6px; }
+    .hero-info p { font-size: 12.5px; color: #cbd5e1; line-height: 1.35; }
+    .floating-ball {
+      flex-shrink: 0; width: 50px; height: 50px; border-radius: 50%; margin-top: 2px;
+      display: grid; place-items: center; font-size: 30px;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1 65%, #475569);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.55), 0 0 22px rgba(117,170,219,0.42);
+      animation: floatBall 3.2s ease-in-out infinite;
+    }
+    body.theme-padel .floating-ball {
+      background: radial-gradient(circle at 30% 30%, #ecfccb, #bef264 60%, #65a30d);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.55), 0 0 26px rgba(200,255,0,0.55);
+    }
+    @keyframes floatBall {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(12deg); }
+    }
+
+    .hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; position: relative; z-index: 3; }
+    .price-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(5,11,22,0.82); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+    .price-badge strong { color: #6ee7b7; font-weight: 900; }
+    body.theme-padel .price-badge strong { color: #d9f99d; }
+    .feature-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.32);
+      color: #a7f3d0; padding: 6px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+    }
+    body.theme-padel .feature-chip:not(.rain) {
+      background: rgba(200,255,0,0.14); border-color: rgba(200,255,0,0.38); color: #d9f99d;
+    }
+    .feature-chip.rain { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.45); color: #bae6fd; }
+
+    /* CANCHA 3D FÚTBOL 5 & PÁDEL */
+    .pitch-stage-wrap { position: relative; height: 90px; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+    .pitch-stage-wrap::after {
+      content: ''; position: absolute; bottom: 2px; left: 10%; right: 10%; height: 18px;
+      background: radial-gradient(ellipse at center, rgba(16,185,129,0.42), transparent 72%); filter: blur(8px); pointer-events: none;
+    }
+    body.theme-padel .pitch-stage-wrap::after { background: radial-gradient(ellipse at center, rgba(37,99,235,0.58), transparent 72%); }
+    .pitch-3d-floor {
+      position: relative; width: 92%; height: 98px; transform: perspective(360px) rotateX(50deg);
+      background: repeating-linear-gradient(90deg, #0c8c62 0 18px, #10b981 18px 36px);
+      border: 2.5px solid rgba(255,255,255,0.92); border-radius: 8px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.55), inset 0 0 18px rgba(0,0,0,0.22);
+    }
+    .pitch-3d-floor::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(255,255,255,0.88); transform: translateX(-50%); }
+    .pitch-3d-floor::after { content: ''; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; border: 2px solid rgba(255,255,255,0.88); border-radius: 50%; transform: translate(-50%, -50%); }
+    .goal-left, .goal-right { position: absolute; top: 24%; height: 52%; width: 14px; border: 2px solid rgba(255,255,255,0.88); }
+    .goal-left { left: 0; border-left: none; }
+    .goal-right { right: 0; border-right: none; }
+
+    .padel-3d-floor {
+      display: none; position: relative; width: 92%; height: 100px; transform: perspective(340px) rotateX(48deg);
+      background: linear-gradient(180deg, #1d4ed8 0%, #2563eb 50%, #1e40af 100%);
+      border: 2.5px solid rgba(255,255,255,0.95); border-radius: 6px;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.6), 0 0 24px rgba(56,189,248,0.35), inset 0 0 16px rgba(0,0,0,0.25);
+    }
+    .padel-glass-top {
+      position: absolute; top: -18px; left: -2px; right: -2px; height: 18px;
+      background: linear-gradient(180deg, rgba(186,230,253,0.34), rgba(56,189,248,0.12));
+      border: 1.5px solid rgba(186,230,253,0.65); border-bottom: none; border-radius: 4px 4px 0 0;
+    }
+    .padel-service-left, .padel-service-right { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.9); }
+    .padel-service-left { left: 22%; }
+    .padel-service-right { right: 22%; }
+    .padel-mid-h { position: absolute; top: 50%; left: 22%; right: 22%; height: 2px; background: rgba(255,255,255,0.9); transform: translateY(-50%); }
+    .padel-net {
+      position: absolute; top: -12px; bottom: -2px; left: 50%; width: 7px; transform: translateX(-50%);
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.4) 0 2px, rgba(15,23,42,0.5) 2px 5px);
+      border-left: 2px solid #ffffff; border-right: 1px solid rgba(255,255,255,0.5); box-shadow: 4px 0 10px rgba(0,0,0,0.45);
+    }
+    body.theme-padel .pitch-3d-floor { display: none; }
+    body.theme-padel .padel-3d-floor { display: block; }
+
+    /* Secciones y Cards */
+    .tab-section { display: none; animation: fadeIn 0.22s ease; }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Tira de Fechas */
+    .date-strip { display: flex; gap: 9px; overflow-x: auto; margin: -4px -14px 4px; padding: 8px 14px 20px; scrollbar-width: none; }
+    .date-strip::-webkit-scrollbar { display: none; }
+    .date-chip {
+      flex: 0 0 auto; min-width: 66px; text-align: center; padding: 10px 8px; border-radius: 15px;
+      background: rgba(15, 28, 50, 0.88); border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .date-chip.active {
+      background: var(--chip-active); color: #fff; border-color: rgba(255,255,255,0.85); transform: translateY(-3px);
+      box-shadow: 0 10px 18px -4px var(--chip-shadow), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .date-chip span { display: block; font-size: 10.5px; text-transform: uppercase; font-weight: 700; margin-bottom: 2px; }
+    .date-chip strong { font-size: 19px; font-weight: 900; line-height: 1; }
+
+    /* Grilla de Horarios */
+    .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .slot-card { border-radius: 15px; padding: 12px; border: 1px solid var(--border); background: rgba(10, 20, 38, 0.85); transition: 0.2s; }
+    .slot-card.LIBRE { border-color: rgba(16,185,129,0.45); cursor: pointer; }
+    body.theme-padel .slot-card.LIBRE { border-color: rgba(200,255,0,0.42); }
+    .slot-card.LIBRE:active { transform: scale(0.97); }
+    .slot-card.LLUVIA_BLOQ { border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.08); opacity: 0.85; cursor: not-allowed; }
+    .slot-card.FIJO { border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.07); cursor: pointer; }
+    .slot-card.PENDIENTE_MP { border-color: rgba(0,158,227,0.5); background: rgba(0,158,227,0.1); cursor: not-allowed; }
+    .slot-card.CONFIRMADO, .slot-card.PENDIENTE { border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.07); cursor: pointer; }
+    .slot-hour { font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; }
+    .badge { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+    .b-libre { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    body.theme-padel .b-libre { background: rgba(200,255,0,0.2); color: #d9f99d; }
+    .b-lluvia { background: rgba(56,189,248,0.22); color: #bae6fd; }
+    .b-mp { background: rgba(0,158,227,0.24); color: #7dd3fc; }
+    .b-fijo { background: rgba(251,191,36,0.2); color: #fde68a; }
+    .b-ocupado { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .slot-sub { font-size: 12px; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Inputs y Botones */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--accent-bright); margin: 10px 0 5px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid rgba(117,170,219,0.3); background: rgba(5,11,22,0.85);
+      color: #fff; font-family: inherit; font-size: 14px; outline: none;
+    }
+    input:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn {
+      width: 100%; padding: 13px 16px; border: none; border-radius: 13px;
+      font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.18s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { width: auto; padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; }
+    .btn-mp { background: linear-gradient(135deg, #009ee3, #0073b1); color: #fff; box-shadow: 0 8px 20px rgba(0,158,227,0.35); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #050b16; }
+    .btn-red { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); }
+    .copy-mini { background: #fff; color: #0f172a; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+    /* Caja Mercado Pago en Modal Reserva */
+    .mp-card-box {
+      background: linear-gradient(145deg, rgba(0,158,227,0.26), rgba(8,22,48,0.92));
+      border: 1.5px solid rgba(0,158,227,0.58);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .mp-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; color: #bae6fd; margin-bottom: 10px;
+    }
+    .mp-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .mp-opt-btn {
+      background: rgba(5,11,22,0.72); border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 12px; padding: 10px 8px; color: #cbd5e1;
+      font-family: inherit; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .mp-opt-btn small { display: block; font-size: 10.5px; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
+    .mp-opt-btn strong { display: block; font-size: 16px; font-weight: 900; color: #fff; }
+    .mp-opt-btn.active {
+      background: rgba(0,158,227,0.28); border-color: #38bdf8; color: #fff;
+      box-shadow: 0 6px 16px rgba(0,158,227,0.28);
+    }
+    .mp-note { font-size: 11.5px; color: #cbd5e1; line-height: 1.38; }
+
+    /* Transferencia + Comprobante IA */
+    .bank-card-3d {
+      background: linear-gradient(135deg, #1d4ed8 0%, #75aadb 52%, #0f172a 100%);
+      border-radius: 16px; padding: 14px; margin: 12px 0; border: 1px solid rgba(255,255,255,0.35);
+    }
+    .bank-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; background: rgba(5,11,22,0.45); padding: 8px 10px; border-radius: 10px; }
+    .upload-ia-box {
+      margin-top: 10px; border: 1.5px dashed rgba(255,255,255,0.55); background: rgba(5,11,22,0.55);
+      border-radius: 13px; padding: 12px; text-align: center; cursor: pointer;
+    }
+    .upload-ia-box strong { display: block; font-size: 13px; }
+    .upload-ia-box small { display: block; font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .preview-wrap { display: none; margin-top: 10px; background: rgba(5,11,22,0.78); border-radius: 12px; padding: 10px; border: 1px solid rgba(255,255,255,0.2); }
+    .preview-wrap img { width: 100%; max-height: 170px; object-fit: contain; border-radius: 8px; margin-bottom: 8px; background: #020617; }
+    .ia-status { font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 9px; line-height: 1.35; }
+    .ia-loading { background: rgba(117,170,219,0.2); color: #bae6fd; }
+    .ia-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .ia-warn { background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+    .ia-bad { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+
+    /* ==========================================
+       MIS ALQUILERES
+       ========================================== */
+    .rental-card {
+      background: rgba(5, 11, 22, 0.72);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cesped);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+    .rental-card.is-padel { border-left-color: #c8ff00; }
+    .rental-card.is-canceled { opacity: 0.65; border-left-color: var(--rojo); }
+    .rental-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .rental-sport-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(16,185,129,0.16); color: #6ee7b7; margin-bottom: 4px;
+    }
+    .rental-card.is-padel .rental-sport-pill { background: rgba(37,99,235,0.28); color: #d9f99d; }
+    .rental-meta { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; margin-bottom: 9px; }
+    .rental-money-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .rm-box {
+      background: rgba(13,25,45,0.75); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 7px 6px; text-align: center;
+    }
+    .rm-box small { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .rm-box strong { font-size: 13px; font-weight: 900; }
+    .rental-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .rental-actions .btn { flex: 1; min-width: 125px; padding: 9px 10px; font-size: 12px; }
+
+    /* La Vaquita */
+    .role-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 12px; margin-bottom: 12px; font-size: 12px; font-weight: 700;
+      background: rgba(117,170,219,0.14); border: 1px solid rgba(117,170,219,0.32);
+    }
+    .role-bar.capitan { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.45); color: #fde68a; }
+    .vaquita-closed-box {
+      display: none; text-align: center; padding: 22px 14px; border-radius: 16px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.4);
+    }
+    .vaquita-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: rgba(5,11,22,0.7); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .kpi-box small { font-size: 10px; color: var(--muted); display: block; text-transform: uppercase; }
+    .kpi-box strong { font-size: 15px; font-weight: 900; }
+    .player-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+      padding: 9px; border-radius: 12px; background: rgba(5,11,22,0.55); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .player-row input { padding: 7px 9px; font-size: 13px; }
+    .pay-cycle { padding: 8px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; border: none; cursor: pointer; min-width: 114px; }
+    .pay-cycle.locked { opacity: 0.72; cursor: not-allowed; }
+    .st-PENDIENTE { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .st-EFECTIVO { background: rgba(16,185,129,0.25); color: #6ee7b7; }
+    .st-TRANSFERENCIA { background: rgba(117,170,219,0.28); color: #bae6fd; }
+
+    /* Bottom Nav (5 pestañas cómodas en móvil) */
+    .bottom-nav {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 18px); max-width: 504px;
+      background: rgba(8, 17, 33, 0.94); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px; z-index: 40;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); padding: 7px 2px; border-radius: 13px;
+      font-family: inherit; font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; position: relative;
+      white-space: nowrap;
+    }
+    .nav-btn span:first-child { font-size: 16px; line-height: 1.1; }
+    .nav-btn.active { background: rgba(117,170,219,0.22); color: #fff; }
+    .nav-badge {
+      position: absolute; top: 3px; right: 8px; background: var(--oro); color: #050b16;
+      font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,15,0.82); backdrop-filter: blur(6px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 10px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+      background: #0a162b; border: 1px solid var(--border); border-radius: 24px; padding: 18px;
+    }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #050b16; font-weight: 800; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px; z-index: 99; display: none; text-align: center; max-width: 92%;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="floodlights"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- ==========================================
+       PORTADA DE SELECCIÓN DE CANCHA AL ABRIR
+       ========================================== -->
+  <div id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-inner">
+      <div class="welcome-head">
+        <div class="welcome-crest">RM</div>
+        <h1>RM Complejo Deportivo</h1>
+        <p>El Bordo, General Güemes • Elegí tu cancha para empezar</p>
+      </div>
+
+      <div class="sport-choice-grid">
+        <button class="sport-choice-card choice-futbol" onclick="elegirDeporteInicial('FUTBOL')">
+          <div class="choice-row">
+            <div>
+              <span class="choice-tag">★★★ Césped Sintético</span>
+              <h2>RM Fútbol 5</h2>
+              <p>Turnos de 1 a 4 hs • Mercado Pago • La Vaquita para 10</p>
+            </div>
+            <div class="choice-icon">⚽</div>
+          </div>
+          <div class="choice-cta">
+            <span>Entrar a Fútbol 5</span>
+            <span>Reservar turno →</span>
+          </div>
+        </button>
+
+        <button class="sport-choice-card choice-padel" onclick="elegirDeporteInicial('PADEL')">
+          <div class="choice-row">
+            <div>
+              <span class="choice-tag">🎾 Pista Blindex Pro</span>
+              <h2>RM Pádel</h2>
+              <p>Turnos de 1 a 4 hs • Mercado Pago • La Vaquita para 4</p>
+            </div>
+            <div class="choice-icon">🎾</div>
+          </div>
+          <div class="choice-cta">
+            <span>Entrar a Pádel</span>
+            <span>Reservar pista →</span>
+          </div>
+        </button>
+      </div>
+
+      <button class="btn btn-ghost" style="margin-top:14px;" onclick="entrarAMisAlquileresDesdePortada()">
+        📋 Ver Mis Alquileres y Pagos
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       APP PRINCIPAL
+       ========================================== -->
+  <div class="app-wrap">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="crest">RM</div>
+        <div>
+          <h1 id="brandName">RM Fútbol 5</h1>
+          <small>El Bordo, General Güemes</small>
+        </div>
+      </div>
+      <div class="live-pill" id="livePill"><span class="dot-pulse"></span> <span id="livePillText">EN VIVO</span></div>
+    </header>
+
+    <!-- SWITCH RÁPIDO FÚTBOL 5 / PÁDEL -->
+    <div class="sport-switcher">
+      <button id="swFutbol" class="sport-tab active-futbol" onclick="cambiarDeporte('FUTBOL')">⚽ Fútbol 5</button>
+      <button id="swPadel" class="sport-tab" onclick="cambiarDeporte('PADEL')">🎾 Pádel</button>
+    </div>
+
+    <!-- BANNER LLUVIA -->
+    <div id="rainBanner" class="rain-banner">
+      <div class="rain-banner-head">
+        <strong id="rainBannerTitle">🌧️ Cancha suspendida por lluvia</strong>
+        <span class="badge b-lluvia">Estado hoy</span>
+      </div>
+      <p id="rainBannerMsg">Cancha suspendida por lluvia hoy. Podés reservar para otros días o consultar por WhatsApp.</p>
+      <button class="btn btn-primary" style="padding:9px 12px; font-size:12.5px;" onclick="consultarLluviaWsp()">📲 Consultar reprogramación por WhatsApp</button>
+    </div>
+
+    <!-- CANCHA 3D DINÁMICA -->
+    <div class="stage-3d" id="stage3d">
+      <div class="pitch-card" id="pitchCard">
+        <div class="rain-overlay"></div>
+        <div class="hero-top">
+          <div class="hero-info">
+            <span class="hero-tag" id="heroTag">★★★ CANCHA ÚNICA • RESERVA DIRECTA</span>
+            <h2 id="heroTitle">Jugá sin vueltas.<br>Dividí la plata sin líos.</h2>
+            <p id="heroSub">Turnos de 1 a 4 horas • Pagá online con Mercado Pago</p>
+          </div>
+          <div class="floating-ball" id="floatingBall">⚽</div>
+        </div>
+        <div class="hero-meta">
+          <div class="price-badge"><span id="heroPriceIcon">⚽</span> 1 Hora: <strong id="heroPrice">$25.000</strong></div>
+          <div class="feature-chip" id="climaChip">☀️ Cancha habilitada</div>
+        </div>
+        <div class="pitch-stage-wrap">
+          <div class="pitch-3d-floor">
+            <div class="goal-left"></div>
+            <div class="goal-right"></div>
+          </div>
+          <div class="padel-3d-floor">
+            <div class="padel-glass-top"></div>
+            <div class="padel-service-left"></div>
+            <div class="padel-service-right"></div>
+            <div class="padel-mid-h"></div>
+            <div class="padel-net"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: AGENDA -->
+    <section id="tab-agenda" class="tab-section active">
+      <div class="date-strip" id="dateStrip"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Horarios del <span id="fechaLabel">...</span></span>
+          <button class="copy-mini" onclick="cargarAgenda()">Actualizar</button>
+        </div>
+        <div id="slotsGrid" class="slots-grid">
+          <p style="grid-column:1/-1; color:var(--muted); text-align:center; padding:20px;">Cargando cancha...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MIS ALQUILERES (NUEVA SOLAPA UNIFICADA FÚTBOL 5 + PÁDEL) -->
+    <section id="tab-alquileres" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 Mis Alquileres</span>
+          <button class="copy-mini" onclick="cargarMisAlquileres()">Actualizar</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+          Acá ves tus reservas de <strong>Fútbol 5 y Pádel</strong>, el estado de tu pago en Mercado Pago y podés abonar saldos pendientes.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <input id="alquileresSearchInput" placeholder="Buscar por WhatsApp o código (RM-... / PD-...)" />
+          <button class="btn btn-primary" style="width:auto; padding:0 16px;" onclick="buscarAlquileresManual()">Buscar</button>
+        </div>
+      </div>
+
+      <div id="misAlquileresList">
+        <div class="card" style="text-align:center; color:var(--muted); padding:22px;">
+          Todavía no tenés alquileres guardados en este celular. Ingresá tu WhatsApp arriba si reservaste desde otro dispositivo.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LA VAQUITA DIGITAL -->
+    <section id="tab-vaquita" class="tab-section">
+      <div class="card">
+        <div class="card-title">💸 La Vaquita Digital</div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          Ingresá tu código de turno (<strong>RM-XXXX / PD-XXXX</strong>) o de turno fijo (<strong>FIJO-XXX / FIJOP-XXX</strong>).
+        </p>
+        <div style="display:flex; gap:8px;">
+          <input id="vaquitaCodeInput" placeholder="Ej: RM-4821 o PD-1234" style="text-transform:uppercase;" />
+          <button class="btn btn-primary" style="width:auto; padding:0 18px;" onclick="buscarVaquita()">Abrir</button>
+        </div>
+      </div>
+
+      <div id="vaquitaClosedPanel" class="card vaquita-closed-box">
+        <div style="font-size:40px; margin-bottom:6px;">✅</div>
+        <h3 id="vqClosedTitle" style="font-size:18px; font-weight:900; margin-bottom:6px;">Turno finalizado</h3>
+        <p id="vqClosedMsg" style="font-size:13px; color:#cbd5e1; line-height:1.4;"></p>
+      </div>
+
+      <div id="vaquitaPanel" style="display:none;">
+        <div class="card">
+          <div class="card-title">
+            <span id="vqTitulo">Turno</span>
+            <span class="badge b-fijo" id="vqHorario">22:00</span>
+          </div>
+
+          <div id="vqRoleBar" class="role-bar">
+            <span id="vqRoleText">👤 Modo Jugador • Anotá tu nombre</span>
+            <button id="btnSoyCapitan" class="copy-mini" onclick="activarModoCapitan()">👑 Soy Capitán</button>
+          </div>
+
+          <div class="vaquita-summary">
+            <div class="kpi-box"><small>Total Cancha</small><strong id="vqTotal">$0</strong></div>
+            <div class="kpi-box"><small>Por Jugador</small><strong style="color:var(--accent-bright)" id="vqPorPersona">$0</strong></div>
+            <div class="kpi-box"><small>Falta Juntar</small><strong style="color:var(--oro)" id="vqFalta">$0</strong></div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:12px; color:var(--muted);">Jugadores en cancha:</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button id="btnMenosJug" class="copy-mini" onclick="cambiarCantJugadores(-1)">-</button>
+              <strong id="vqCount" style="min-width:24px; text-align:center;">10</strong>
+              <button id="btnMasJug" class="copy-mini" onclick="cambiarCantJugadores(1)">+</button>
+            </div>
+          </div>
+
+          <div id="vaquitaList"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+            <button class="btn btn-primary" id="btnGuardarVaquita" onclick="guardarVaquita()">💾 Guardar</button>
+            <button class="btn btn-green" onclick="compartirVaquitaWsp()">📲 Pasar al Grupo</button>
+          </div>
+
+          <button id="btnLimpiarVaquitaCap" class="btn btn-red" style="margin-top:9px; display:none;" onclick="limpiarVaquitaCapitan()">
+            🧹 Finalizar pago y limpiar lista para el próximo turno
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FALTA UNO -->
+    <section id="tab-faltauno" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span id="faltaUnoTitulo">🙋‍♂️ Bolsa de Jugadores ("Falta Uno")</span>
+          <button class="copy-mini" onclick="abrirModalFaltaUno()">+ Publicar</button>
+        </div>
+        <p id="faltaUnoDesc" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          ¿No llegan a 10? Publicá los lugares libres o sumate a un partido hoy.
+        </p>
+        <div id="faltaUnoList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TURNOS FIJOS -->
+    <section id="tab-fijos" class="tab-section">
+      <div class="card">
+        <div class="card-title" id="fijosTitulo">🏆 Turnos Fijos Semanales</div>
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          Tocá <strong>La Vaquita</strong> en tu turno fijo para armar la lista de esta semana. Al finalizar el pago se limpia sola para la próxima.
+        </p>
+        <div id="fijosPublicList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV (5 PESTAÑAS) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navBtnAgenda" onclick="switchTab('agenda', this)"><span id="navSportIcon">⚽</span>Turnos</button>
+    <button class="nav-btn" id="navBtnAlquileres" onclick="switchTab('alquileres', this); cargarMisAlquileres();">
+      <span>📋</span>Alquileres
+      <span class="nav-badge" id="badgeAlquileres" style="display:none;">0</span>
+    </button>
+    <button class="nav-btn" id="navBtnVaquita" onclick="switchTab('vaquita', this)"><span>💸</span>Vaquita</button>
+    <button class="nav-btn" id="navBtnFaltaUno" onclick="switchTab('faltauno', this)">
+      <span>🙋‍♂️</span>Falta 1
+      <span class="nav-badge" id="badgeFaltaUno" style="display:none;">0</span>
+    </button>
+    <button class="nav-btn" id="navBtnFijos" onclick="switchTab('fijos', this)"><span>🏆</span>Fijos</button>
+  </nav>
+
+  <!-- MODAL RESERVA -->
+  <div class="modal-bg" id="modalReserva">
+    <div class="modal-sheet">
+      <div class="card-title">
+        <span><span id="mSportIcon">⚽</span> Reservar <span id="mSportName">Fútbol 5</span> — <span id="mHora"></span></span>
+        <button class="copy-mini" onclick="cerrarModal('modalReserva')">✕</button>
+      </div>
+
+      <label>Duración del turno</label>
+      <select id="rDuracion" onchange="recalcularTotalReserva()">
+        <option value="1">1 Hora</option>
+        <option value="2">2 Horas seguidas</option>
+        <option value="3">3 Horas seguidas</option>
+        <option value="4">4 Horas seguidas</option>
+      </select>
+
+      <label>Tu Nombre y Apellido (Capitán)</label>
+      <input id="rCliente" placeholder="Ej: Juan Perez" />
+
+      <label id="rEquipoLabel">Nombre del Equipo (opcional)</label>
+      <input id="rEquipo" placeholder="Ej: Los Galácticos FC" />
+
+      <label>WhatsApp</label>
+      <input id="rTelefono" type="tel" placeholder="Ej: 3875123456" />
+
+      <label>¿Cuántos jugadores dividen la cancha?</label>
+      <input id="rJugadores" type="number" value="10" min="2" max="20" />
+
+      <label>Forma de Pago</label>
+      <select id="rMetodo" onchange="toggleMetodoPago()">
+        <option value="MERCADO_PAGO" id="optMercadoPago">💳 Mercado Pago (Confirmación al instante)</option>
+        <option value="TRANSFERENCIA">🏦 Transferencia Bancaria / Alias (con IA)</option>
+        <option value="EFECTIVO">💵 Efectivo en Cancha</option>
+      </select>
+
+      <!-- BLOQUE MERCADO PAGO -->
+      <div id="mpBox" class="mp-card-box">
+        <div class="mp-head">
+          <span>💳 MERCADO PAGO CHECKOUT</span>
+          <span>Confirmación automática</span>
+        </div>
+        <div class="mp-options-grid">
+          <button type="button" id="mpOptTotal" class="mp-opt-btn active" onclick="seleccionarTipoPagoMP('TOTAL')">
+            <small>Pagar Total</small>
+            <strong id="mpMontoTotalLbl">$25.000</strong>
+          </button>
+          <button type="button" id="mpOptSenia" class="mp-opt-btn" onclick="seleccionarTipoPagoMP('SENIA')">
+            <small>Pagar Seña</small>
+            <strong id="mpMontoSeniaLbl">$10.000</strong>
+          </button>
+        </div>
+        <p class="mp-note">
+          🔒 Pagás con dinero en cuenta, débito o crédito. Tu horario queda reservado por 20 minutos mientras completás el pago y aparece al instante en <strong>Mis Alquileres</strong>.
+        </p>
+      </div>
+
+      <!-- BLOQUE TRANSFERENCIA + IA -->
+      <div id="transferBox" class="bank-card-3d" style="display:none;">
+        <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800;">
+          <span>🇦🇷 TRANSFERENCIA DIRECTA</span>
+          <span id="mTotalBadge">$25.000</span>
+        </div>
+        <div class="bank-row">
+          <div><small style="font-size:10px; display:block; opacity:0.75;">ALIAS</small><strong id="cfgAlias">rm.futbol5.mp</strong></div>
+          <button class="copy-mini" onclick="copiarTexto(STATE.config.ALIAS)">Copiar</button>
+        </div>
+        <div class="bank-row">
+          <div><small style="font-size:10px; display:block; opacity:0.75;">CBU / CVU</small><strong id="cfgCbu" style="font-size:12px;">000000...</strong></div>
+          <button class="copy-mini" onclick="copiarTexto(STATE.config.CBU)">Copiar</button>
+        </div>
+
+        <input type="file" id="rComprobanteFile" accept="image/*" style="display:none;" onchange="procesarFotoComprobante(this)" />
+        <div class="upload-ia-box" onclick="document.getElementById('rComprobanteFile').click()">
+          <strong>📸 Subir captura del comprobante</strong>
+          <small>🤖 Lectura y validación automática con IA</small>
+        </div>
+        <div id="previewWrap" class="preview-wrap">
+          <img id="previewImg" alt="Comprobante" />
+          <div id="iaStatusBox" class="ia-status ia-loading">🤖 Analizando comprobante...</div>
+          <button class="copy-mini" style="margin-top:8px; width:100%;" onclick="limpiarComprobante()">Cambiar foto</button>
+        </div>
+
+        <label style="color:#fff; margin-top:8px;">N° de Operación / Referencia</label>
+        <input id="rComprobante" placeholder="Se completa solo con IA o escribilo acá" />
+      </div>
+
+      <button class="btn btn-mp" id="btnConfirmarReserva" onclick="enviarReserva()">💳 Pagar con Mercado Pago</button>
+    </div>
+  </div>
+
+  <!-- MODAL ÉXITO -->
+  <div class="modal-bg" id="modalExito">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:48px; margin-bottom:6px;" id="exitoEmoji">🏆</div>
+      <h2 style="font-size:22px; font-weight:900;" id="exitoTitulo">¡Turno Confirmado!</h2>
+      <p id="exitoEstadoMsg" style="color:#6ee7b7; font-size:12.5px; font-weight:700; margin-top:4px;"></p>
+      <p style="color:var(--muted); font-size:13px; margin:8px 0 6px;">Código de reserva y <strong>La Vaquita Digital</strong>:</p>
+      <div style="background:rgba(117,170,219,0.16); border:1px dashed var(--accent); padding:10px; border-radius:14px; font-size:24px; font-weight:900; letter-spacing:2px; margin-bottom:10px;" id="exitoCodigo">RM-0000</div>
+      <div style="background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.45); padding:9px; border-radius:12px; font-size:12.5px; color:#fde68a; margin-bottom:14px;">
+        👑 Tu PIN de Capitán es <strong id="exitoCapPin" style="font-size:15px;">0000</strong><br>
+        <small style="color:#cbd5e1;">Guardado en este celu. Podés ver tu reserva siempre en <strong>Mis Alquileres</strong>.</small>
+      </div>
+      <button class="btn btn-primary" style="margin-bottom:8px;" onclick="irAMisAlquileresDesdeExito()">📋 Ver en Mis Alquileres</button>
+      <button class="btn btn-gold" style="margin-bottom:8px;" onclick="irAVaquitaRecienCreada()">💸 Abrir La Vaquita del Partido</button>
+      <button class="btn btn-green" style="margin-bottom:8px;" onclick="enviarComprobanteWsp()">📲 Avisar por WhatsApp</button>
+      <button class="btn btn-ghost" onclick="cerrarModal('modalExito')">Volver a la Agenda</button>
+    </div>
+  </div>
+
+  <!-- MODAL FALTA UNO -->
+  <div class="modal-bg" id="modalFaltaUno">
+    <div class="modal-sheet">
+      <div class="card-title">
+        <span id="modalFaltaTitulo">🙋‍♂️ Pedir Refuerzos ("Falta Uno")</span>
+        <button class="copy-mini" onclick="cerrarModal('modalFaltaUno')">✕</button>
+      </div>
+      <label>Fecha del partido</label>
+      <input id="fFecha" type="date" />
+      <label>Horario</label>
+      <input id="fHora" value="22:00" />
+      <label id="fEquipoLabel">Nombre del Equipo</label>
+      <input id="fEquipo" placeholder="Ej: Los Pibes FC" />
+      <label>Tu WhatsApp</label>
+      <input id="fTel" type="tel" placeholder="Ej: 5493875123456" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label>¿Cuántos faltan?</label>
+          <input id="fFaltan" type="number" value="1" min="1" max="8" />
+        </div>
+        <div>
+          <label id="fPosLabel">Posición</label>
+          <select id="fPos"></select>
+        </div>
+      </div>
+      <label>Costo estimado por jugador ($)</label>
+      <input id="fPrecio" type="number" value="2500" />
+      <label>Nota</label>
+      <input id="fNota" placeholder="Ej: Partido tranqui, nivel intermedio" />
+      <button class="btn btn-gold" style="margin-top:14px;" onclick="publicarFaltaUno()">🚀 Publicar Alerta</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyAtbgLyFhslpYip20CUuRe_92q0Nu2ogWWYuET_IJnXgDHYWExMoYUjEntBmB5gHAW/exec';
+    const DIAS_SEM = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const DIAS_CORTO = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+    function getLocalTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    const STATE = {
+      deporte: 'FUTBOL',
+      hoy: getLocalTodayISO(),
+      fecha: getLocalTodayISO(),
+      config: { PRECIO_HORA: 25000, PRECIO_HORA_PADEL: 18000, ALIAS: 'rm.futbol5.mp', CBU: '', WHATSAPP: '', MP_HABILITADO: 'NO' },
+      sportConfig: { deporte: 'FUTBOL', nombre: 'Fútbol 5', precioHora: 25000, seniaSugerida: 10000, estadoCancha: 'HABILITADA', mensajeClima: '', defaultJugadores: 10 },
+      slots: [],
+      fijos: [],
+      faltaUno: [],
+      alquileres: [],
+      selectedHour: null,
+      tipoPagoMP: 'TOTAL',
+      ultimoTurno: null,
+      vaquita: null,
+      vaquitaDirtyIdx: new Set(),
+      comprobanteBase64: '',
+      comprobanteMime: 'image/jpeg',
+      iaResumen: '',
+      iaEstado: ''
+    };
+
+    // ====== STORAGE LOCAL PARA MIS ALQUILERES ======
+    function getSavedTurnoIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('rm_mis_turnos') || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function guardarTurnoEnDispositivo(turnoId, telefono, capitanPin) {
+      if (turnoId) {
+        const id = String(turnoId).trim().toUpperCase();
+        const list = getSavedTurnoIds();
+        if (!list.includes(id)) {
+          list.unshift(id);
+          localStorage.setItem('rm_mis_turnos', JSON.stringify(list.slice(0, 30)));
+        }
+        if (capitanPin) localStorage.setItem('rm_cap_' + id, String(capitanPin));
+      }
+      if (telefono && String(telefono).replace(/\D/g, '').length >= 6) {
+        localStorage.setItem('rm_mi_tel', String(telefono).trim());
+      }
+    }
+
+    // Interacción 3D
+    const stage3d = document.getElementById('stage3d');
+    const pitchCard = document.getElementById('pitchCard');
+    stage3d.addEventListener('pointermove', (e) => {
+      const r = stage3d.getBoundingClientRect();
+      pitchCard.style.transform = `rotateY(${((e.clientX - r.left) / r.width - 0.5) * 14}deg) rotateX(${-((e.clientY - r.top) / r.height - 0.5) * 12}deg)`;
+    });
+    stage3d.addEventListener('pointerleave', () => {
+      pitchCard.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#ef4444' : '#10b981';
+      t.style.color = isError ? '#fff' : '#050b16';
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.style.display = 'none', 3400);
+    }
+
+    function fmtMoney(n) { return '$' + Number(n || 0).toLocaleString('es-AR'); }
+    function copiarTexto(txt) { navigator.clipboard.writeText(txt || ''); showToast('Copiado: ' + txt); }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // ====== SELECTOR Y TEMA VISUAL POR DEPORTE ======
+    function elegirDeporteInicial(dep) {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      cambiarDeporte(dep);
+      cargarMisAlquileres(true);
+    }
+
+    function entrarAMisAlquileresDesdePortada() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      switchTab('alquileres', document.getElementById('navBtnAlquileres'));
+      cargarAgenda();
+      cargarMisAlquileres();
+    }
+
+    function applySportTheme(dep) {
+      STATE.deporte = dep === 'PADEL' ? 'PADEL' : 'FUTBOL';
+      const esPadel = STATE.deporte === 'PADEL';
+
+      document.body.classList.toggle('theme-padel', esPadel);
+      document.getElementById('swFutbol').className = 'sport-tab' + (!esPadel ? ' active-futbol' : '');
+      document.getElementById('swPadel').className = 'sport-tab' + (esPadel ? ' active-padel' : '');
+
+      document.getElementById('brandName').textContent = esPadel ? 'RM Pádel' : 'RM Fútbol 5';
+      document.getElementById('heroTag').textContent = esPadel
+        ? '🎾 PISTA PROFESIONAL • RESERVA DIRECTA'
+        : '★★★ CANCHA ÚNICA • RESERVA DIRECTA';
+      document.getElementById('heroTitle').innerHTML = esPadel
+        ? 'Reservá tu pista.<br>Armá el cuarto sin drama.'
+        : 'Jugá sin vueltas.<br>Dividí la plata sin líos.';
+      document.getElementById('floatingBall').textContent = esPadel ? '🎾' : '⚽';
+      document.getElementById('heroPriceIcon').textContent = esPadel ? '🎾' : '⚽';
+      document.getElementById('navSportIcon').textContent = esPadel ? '🎾' : '⚽';
+
+      document.getElementById('faltaUnoTitulo').textContent = esPadel
+        ? '🙋‍♂️ Bolsa de Jugadores ("Falta el Cuarto")'
+        : '🙋‍♂️ Bolsa de Jugadores ("Falta Uno")';
+      document.getElementById('faltaUnoDesc').textContent = esPadel
+        ? '¿Les falta uno para completar el 2 vs 2? Publicá el lugar libre o sumate a un partido hoy.'
+        : '¿No llegan a 10? Publicá los lugares libres o sumate a un partido hoy.';
+      document.getElementById('fijosTitulo').textContent = esPadel
+        ? '🏆 Turnos Fijos Semanales — Pádel'
+        : '🏆 Turnos Fijos Semanales — Fútbol 5';
+
+      const fPos = document.getElementById('fPos');
+      if (esPadel) {
+        document.getElementById('modalFaltaTitulo').textContent = '🙋‍♂️ Pedir Jugador — Pádel';
+        document.getElementById('fEquipoLabel').textContent = 'Nombre del Partido / Pareja';
+        document.getElementById('fEquipo').placeholder = 'Ej: Partido 6ta / 7ma';
+        document.getElementById('fFaltan').max = '3';
+        document.getElementById('fPosLabel').textContent = 'Lado / Categoría';
+        fPos.innerHTML = '<option>Cualquiera</option><option>Drive (Derecha)</option><option>Revés (Izquierda)</option><option>Categoría 6ta / 7ma</option><option>Categoría 4ta / 5ta</option>';
+      } else {
+        document.getElementById('modalFaltaTitulo').textContent = '🙋‍♂️ Pedir Refuerzos — Fútbol 5';
+        document.getElementById('fEquipoLabel').textContent = 'Nombre del Equipo';
+        document.getElementById('fEquipo').placeholder = 'Ej: Los Pibes FC';
+        document.getElementById('fFaltan').max = '8';
+        document.getElementById('fPosLabel').textContent = 'Posición';
+        fPos.innerHTML = '<option>Cualquiera</option><option>Arquero</option><option>Defensor</option><option>Delantero</option>';
+      }
+    }
+
+    function cambiarDeporte(dep) {
+      applySportTheme(dep);
+      cargarAgenda();
+    }
+
+    function abrirVaquitaPorCodigo(codigo) {
+      document.getElementById('vaquitaCodeInput').value = codigo;
+      switchTab('vaquita', document.getElementById('navBtnVaquita'));
+      buscarVaquita();
+    }
+
+    // ====== CLIMA POR CANCHA ======
+    function renderEstadoClima() {
+      const esLluvia = (STATE.sportConfig.estadoCancha || 'HABILITADA') === 'LLUVIA';
+      const esPadel = STATE.deporte === 'PADEL';
+      const pill = document.getElementById('livePill');
+      const chip = document.getElementById('climaChip');
+
+      if (esLluvia) {
+        pill.classList.add('rain');
+        document.getElementById('livePillText').textContent = 'LLUVIA';
+        document.getElementById('rainBanner').classList.add('show');
+        document.getElementById('rainBannerTitle').textContent = esPadel
+          ? '🌧️ Pista de Pádel suspendida por lluvia'
+          : '🌧️ Cancha de Fútbol 5 suspendida por lluvia';
+        document.getElementById('rainBannerMsg').textContent = STATE.sportConfig.mensajeClima || 'Suspendido por lluvia hoy.';
+        pitchCard.classList.add('raining');
+        chip.classList.add('rain');
+        chip.textContent = '🌧️ Suspendida por lluvia';
+      } else {
+        pill.classList.remove('rain');
+        document.getElementById('livePillText').textContent = 'EN VIVO';
+        document.getElementById('rainBanner').classList.remove('show');
+        pitchCard.classList.remove('raining');
+        chip.classList.remove('rain');
+        chip.textContent = esPadel ? '☀️ Pista habilitada' : '☀️ Cancha habilitada';
+      }
+    }
+
+    function consultarLluviaWsp() {
+      const wsp = (STATE.config.WHATSAPP || '').replace(/\D/g, '');
+      const depTxt = STATE.deporte === 'PADEL' ? 'RM Pádel' : 'RM Fútbol 5';
+      window.open(`https://wa.me/${wsp}?text=Hola%20${encodeURIComponent(depTxt)}!%20Vi%20que%20est%C3%A1%20suspendido%20por%20lluvia%2C%20quer%C3%ADa%20consultar%20por%20mi%20turno.`, '_blank');
+    }
+
+    // ====== AGENDA ======
+    function renderDateStrip() {
+      const strip = document.getElementById('dateStrip');
+      strip.innerHTML = '';
+      const base = new Date();
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const el = document.createElement('div');
+        el.className = 'date-chip' + (iso === STATE.fecha ? ' active' : '');
+        el.innerHTML = `<span>${i === 0 ? 'HOY' : DIAS_CORTO[d.getDay()]}</span><strong>${d.getDate()}</strong>`;
+        el.onclick = () => { STATE.fecha = iso; renderDateStrip(); cargarAgenda(); };
+        strip.appendChild(el);
+      }
+      document.getElementById('fechaLabel').textContent = STATE.fecha.split('-').reverse().join('/');
+    }
+
+    async function cargarAgenda() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = `<p style="grid-column:1/-1; color:var(--muted); text-align:center; padding:22px;">Consultando ${STATE.deporte === 'PADEL' ? 'pista de pádel' : 'cancha de fútbol 5'} en vivo...</p>`;
+      try {
+        const res = await apiCall({ action: 'getInitialData', fecha: STATE.fecha, deporte: STATE.deporte });
+        if (!res.ok) throw new Error(res.error);
+        const d = res.data;
+        STATE.hoy = d.hoy || getLocalTodayISO();
+        STATE.config = d.config;
+        STATE.sportConfig = d.sportConfig;
+        STATE.slots = d.slots;
+        STATE.fijos = d.turnosFijos;
+        STATE.faltaUno = d.faltaUno;
+
+        document.getElementById('heroPrice').textContent = fmtMoney(d.sportConfig.precioHora);
+        document.getElementById('cfgAlias').textContent = d.config.ALIAS || '-';
+        document.getElementById('cfgCbu').textContent = d.config.CBU || '-';
+
+        renderEstadoClima();
+        renderSlots();
+        renderFijosPublic();
+        renderFaltaUno();
+      } catch (err) {
+        grid.innerHTML = '<p style="grid-column:1/-1; color:#fca5a5; text-align:center;">Error de conexión. Verificá la URL de Apps Script.</p>';
+      }
+    }
+
+    function renderSlots() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      const bloqueadoLluvia = (STATE.sportConfig.estadoCancha === 'LLUVIA' && STATE.fecha === STATE.hoy);
+      const sportIcon = STATE.deporte === 'PADEL' ? '🎾' : '⚽';
+
+      STATE.slots.forEach(s => {
+        const div = document.createElement('div');
+        let visualClass = s.estado;
+        let badgeHtml = '<span class="badge b-libre">Libre</span>';
+        let sub = 'Tocar para reservar';
+
+        if (s.estado === 'LIBRE' && bloqueadoLluvia) {
+          visualClass = 'LLUVIA_BLOQ';
+          badgeHtml = '<span class="badge b-lluvia">🌧️ Lluvia</span>';
+          sub = 'Suspendido hoy';
+        } else if (s.estado === 'FIJO') {
+          badgeHtml = '<span class="badge b-fijo">Fijo</span>';
+          sub = '🏆 ' + s.equipo + ' • 💸 Vaquita';
+        } else if (s.estado === 'PENDIENTE_MP') {
+          badgeHtml = '<span class="badge b-mp">En pago</span>';
+          sub = '⏳ Completando pago MP...';
+        } else if (s.estado === 'CONFIRMADO' || s.estado === 'PENDIENTE') {
+          badgeHtml = `<span class="badge b-ocupado">${s.estado === 'PENDIENTE' ? 'Reservado' : 'Ocupado'}</span>`;
+          sub = `${sportIcon} ${s.equipo || s.cliente}${s.turnoId ? ' • ' + s.turnoId : ''}`;
+        }
+
+        div.className = 'slot-card ' + visualClass;
+        div.innerHTML = `<div class="slot-hour"><span>${s.horaLabel}</span>${badgeHtml}</div><div class="slot-sub">${sub}</div>`;
+
+        if (s.estado === 'LIBRE') {
+          div.onclick = bloqueadoLluvia
+            ? () => showToast('Hoy está suspendido por lluvia. Elegí otro día.', true)
+            : () => abrirModalReserva(s.hora);
+        } else if (s.estado === 'PENDIENTE_MP') {
+          div.onclick = () => showToast('Alguien está pagando este turno en Mercado Pago (se libera si no finaliza).', true);
+        } else if (s.estado === 'FIJO' && s.fijoId) {
+          div.onclick = () => abrirVaquitaPorCodigo(s.fijoId);
+        } else if (s.turnoId) {
+          div.onclick = () => abrirVaquitaPorCodigo(s.turnoId);
+        }
+        grid.appendChild(div);
+      });
+    }
+
+    // ====== RESERVAR + MERCADO PAGO + COMPROBANTE IA ======
+    function abrirModalReserva(hora) {
+      const esPadel = STATE.deporte === 'PADEL';
+      const mpActivo = STATE.config.MP_HABILITADO === 'SI';
+
+      STATE.selectedHour = hora;
+      STATE.tipoPagoMP = 'TOTAL';
+      limpiarComprobante();
+      document.getElementById('rComprobante').value = '';
+      document.getElementById('mSportIcon').textContent = esPadel ? '🎾' : '⚽';
+      document.getElementById('mSportName').textContent = esPadel ? 'Pádel' : 'Fútbol 5';
+      document.getElementById('rEquipoLabel').textContent = esPadel ? 'Nombre de la Pareja / Partido (opcional)' : 'Nombre del Equipo (opcional)';
+      document.getElementById('rEquipo').placeholder = esPadel ? 'Ej: Los del 4to Set' : 'Ej: Los Galácticos FC';
+      document.getElementById('rJugadores').value = STATE.sportConfig.defaultJugadores || (esPadel ? 4 : 10);
+      document.getElementById('mHora').textContent = `${String(hora).padStart(2, '0')}:00 hs`;
+      document.getElementById('rDuracion').value = '1';
+
+      // Precargar teléfono si ya reservó antes
+      const savedTel = localStorage.getItem('rm_mi_tel');
+      if (savedTel && !document.getElementById('rTelefono').value) {
+        document.getElementById('rTelefono').value = savedTel;
+      }
+
+      // Mostrar u ocultar opción de Mercado Pago según configuración del Admin
+      const optMP = document.getElementById('optMercadoPago');
+      optMP.style.display = mpActivo ? 'block' : 'none';
+      optMP.disabled = !mpActivo;
+      document.getElementById('rMetodo').value = mpActivo ? 'MERCADO_PAGO' : 'TRANSFERENCIA';
+
+      seleccionarTipoPagoMP('TOTAL');
+      recalcularTotalReserva();
+      toggleMetodoPago();
+      document.getElementById('modalReserva').classList.add('open');
+    }
+
+    function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function seleccionarTipoPagoMP(tipo) {
+      STATE.tipoPagoMP = tipo === 'SENIA' ? 'SENIA' : 'TOTAL';
+      document.getElementById('mpOptTotal').classList.toggle('active', STATE.tipoPagoMP === 'TOTAL');
+      document.getElementById('mpOptSenia').classList.toggle('active', STATE.tipoPagoMP === 'SENIA');
+      actualizarBotonReserva();
+    }
+
+    function recalcularTotalReserva() {
+      const dur = Number(document.getElementById('rDuracion').value) || 1;
+      const precio = Number(STATE.sportConfig.precioHora || 25000);
+      const total = precio * dur;
+      const senia = Math.min(total, Number(STATE.sportConfig.seniaSugerida || 10000));
+
+      document.getElementById('mTotalBadge').textContent = fmtMoney(total);
+      document.getElementById('mpMontoTotalLbl').textContent = fmtMoney(total);
+      document.getElementById('mpMontoSeniaLbl').textContent = fmtMoney(senia);
+      actualizarBotonReserva();
+    }
+
+    function toggleMetodoPago() {
+      const m = document.getElementById('rMetodo').value;
+      document.getElementById('mpBox').style.display = m === 'MERCADO_PAGO' ? 'block' : 'none';
+      document.getElementById('transferBox').style.display = m === 'TRANSFERENCIA' ? 'block' : 'none';
+      actualizarBotonReserva();
+    }
+
+    function actualizarBotonReserva() {
+      const m = document.getElementById('rMetodo').value;
+      const btn = document.getElementById('btnConfirmarReserva');
+      const dur = Number(document.getElementById('rDuracion').value) || 1;
+      const total = Number(STATE.sportConfig.precioHora || 25000) * dur;
+      const senia = Math.min(total, Number(STATE.sportConfig.seniaSugerida || 10000));
+
+      if (m === 'MERCADO_PAGO') {
+        const monto = STATE.tipoPagoMP === 'SENIA' ? senia : total;
+        btn.className = 'btn btn-mp';
+        btn.textContent = `💳 Pagar ${fmtMoney(monto)} con Mercado Pago`;
+      } else {
+        btn.className = 'btn btn-green';
+        btn.textContent = '✅ Confirmar Solicitud de Turno';
+      }
+    }
+
+    function limpiarComprobante() {
+      STATE.comprobanteBase64 = '';
+      STATE.iaResumen = '';
+      STATE.iaEstado = '';
+      document.getElementById('rComprobanteFile').value = '';
+      document.getElementById('previewWrap').style.display = 'none';
+    }
+
+    function comprimirImagen(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > 1024 ? (1024 / img.width) : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function procesarFotoComprobante(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const box = document.getElementById('iaStatusBox');
+      document.getElementById('previewWrap').style.display = 'block';
+      box.className = 'ia-status ia-loading';
+      box.textContent = '🤖 Comprimiendo y leyendo comprobante con IA...';
+
+      try {
+        const dataUrl = await comprimirImagen(file);
+        document.getElementById('previewImg').src = dataUrl;
+        STATE.comprobanteBase64 = dataUrl;
+        const montoEsperado = Number(STATE.sportConfig.precioHora || 25000) * (Number(document.getElementById('rDuracion').value) || 1);
+        const res = await apiCall({
+          action: 'analizarComprobante',
+          deporte: STATE.deporte,
+          imageBase64: dataUrl,
+          mimeType: 'image/jpeg',
+          montoEsperado: montoEsperado
+        });
+        if (!res.ok) throw new Error(res.error);
+        const a = res.analisis || {};
+        STATE.iaResumen = a.resumen || '';
+        STATE.iaEstado = a.estadoSugerido || 'EN REVISIÓN';
+        if (a.operacion || a.banco) {
+          document.getElementById('rComprobante').value = [a.banco, a.operacion ? ('Op ' + a.operacion) : ''].filter(Boolean).join(' - ');
+        }
+        box.className = 'ia-status ' + (a.nivel === 'ok' ? 'ia-ok' : (a.nivel === 'bad' ? 'ia-bad' : 'ia-warn'));
+        box.textContent = (a.nivel === 'ok' ? '✅ IA Verificó: ' : (a.nivel === 'bad' ? '❌ IA Alerta: ' : '⚠️ ')) + a.resumen;
+      } catch (err) {
+        box.className = 'ia-status ia-warn';
+        box.textContent = '⚠️ Foto lista para revisión manual.';
+      }
+    }
+
+    async function enviarReserva() {
+      const btn = document.getElementById('btnConfirmarReserva');
+      const cliente = document.getElementById('rCliente').value.trim();
+      const telefono = document.getElementById('rTelefono').value.trim();
+      const metodoPago = document.getElementById('rMetodo').value;
+      if (!cliente || !telefono) return showToast('Completá tu nombre y WhatsApp', true);
+
+      btn.disabled = true;
+      btn.textContent = metodoPago === 'MERCADO_PAGO'
+        ? 'Conectando con Mercado Pago...'
+        : (STATE.comprobanteBase64 ? 'Subiendo comprobante...' : 'Reservando...');
+
+      try {
+        const returnUrl = window.location.origin + window.location.pathname;
+        const res = await apiCall({
+          action: 'crearReserva',
+          deporte: STATE.deporte,
+          fecha: STATE.fecha,
+          horaInicio: STATE.selectedHour,
+          duracion: Number(document.getElementById('rDuracion').value),
+          cliente,
+          equipo: document.getElementById('rEquipo').value.trim(),
+          telefono,
+          cantJugadores: Number(document.getElementById('rJugadores').value) || STATE.sportConfig.defaultJugadores,
+          metodoPago,
+          tipoPagoMP: STATE.tipoPagoMP,
+          returnUrl,
+          comprobanteRef: document.getElementById('rComprobante').value.trim(),
+          comprobanteBase64: STATE.comprobanteBase64,
+          comprobanteMime: STATE.comprobanteMime,
+          validacionIA: STATE.iaResumen,
+          iaEstado: STATE.iaEstado
+        });
+        if (!res.ok) return showToast(res.error, true);
+
+        STATE.ultimoTurno = res.turno;
+        guardarTurnoEnDispositivo(res.turno.turnoId, telefono, res.turno.capitanPin);
+
+        // Si eligió Mercado Pago, redirigir al Checkout Pro oficial
+        if (metodoPago === 'MERCADO_PAGO' && res.mp && res.mp.initPoint) {
+          btn.textContent = 'Redirigiendo a Mercado Pago...';
+          window.location.href = res.mp.initPoint;
+          return;
+        }
+
+        cerrarModal('modalReserva');
+        abrirModalExito(res.turno);
+        cargarAgenda();
+        cargarMisAlquileres(true);
+      } catch (e) {
+        showToast('Error al reservar. Intentá de nuevo.', true);
+      } finally {
+        btn.disabled = false;
+        actualizarBotonReserva();
+      }
+    }
+
+    function abrirModalExito(turno, tituloCustom, subCustom) {
+      STATE.ultimoTurno = turno;
+      document.getElementById('exitoTitulo').textContent = tituloCustom || '¡Turno Registrado!';
+      document.getElementById('exitoCodigo').textContent = turno.turnoId;
+      document.getElementById('exitoCapPin').textContent = turno.capitanPin || localStorage.getItem('rm_cap_' + turno.turnoId) || '----';
+      document.getElementById('exitoEstadoMsg').textContent = subCustom || (
+        String(turno.estadoPago || '').includes('(IA)')
+          ? `🤖 Pago validado automáticamente: ${turno.estadoPago}`
+          : (String(turno.estadoPago || '').includes('(MP)')
+              ? `💳 Mercado Pago acreditado: ${turno.estadoPago}`
+              : '')
+      );
+      document.getElementById('modalExito').classList.add('open');
+    }
+
+    function enviarComprobanteWsp() {
+      const t = STATE.ultimoTurno;
+      if (!t) return;
+      const wsp = (STATE.config.WHATSAPP || '').replace(/\D/g, '');
+      const depNombre = t.deporte === 'PADEL' ? 'RM Pádel 🎾' : 'RM Fútbol 5 ⚽';
+      const extra = t.comprobanteUrl ? `%0A🧾 Comprobante: ${encodeURIComponent(t.comprobanteUrl)}` : '';
+      const txt = `Hola *${depNombre}*! Reservé el turno *${t.turnoId}*%0A📅 Fecha: ${t.fecha}%0A⏰ Hora: ${t.horaInicio}:00 hs (${t.duracion}h)%0A👤 Equipo: ${t.equipo}%0A💰 Total: ${fmtMoney(t.total)} (${t.estadoPago})${extra}`;
+      window.open(`https://wa.me/${wsp}?text=${txt}`, '_blank');
+    }
+
+    function irAVaquitaRecienCreada() {
+      cerrarModal('modalExito');
+      abrirVaquitaPorCodigo(STATE.ultimoTurno.turnoId);
+    }
+
+    function irAMisAlquileresDesdeExito() {
+      cerrarModal('modalExito');
+      switchTab('alquileres', document.getElementById('navBtnAlquileres'));
+      cargarMisAlquileres();
+    }
+
+    // ====== MIS ALQUILERES (FÚTBOL 5 + PÁDEL + PAGO DE SALDO MP) ======
+    async function cargarMisAlquileres(silencioso, extraQuery) {
+      const box = document.getElementById('misAlquileresList');
+      const savedIds = getSavedTurnoIds();
+      const savedTel = localStorage.getItem('rm_mi_tel') || '';
+      const q = String(extraQuery || '').trim();
+
+      let payload = { action: 'getMisAlquileres', turnoIds: savedIds, telefono: savedTel };
+      if (q) {
+        if (/^(RM-|PD-)/i.test(q)) {
+          payload.turnoId = q.toUpperCase();
+        } else {
+          payload.telefono = q;
+          localStorage.setItem('rm_mi_tel', q);
+        }
+      }
+
+      if (!savedIds.length && !payload.telefono && !payload.turnoId) {
+        if (!silencioso) {
+          box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
+            Todavía no tenés alquileres guardados en este celular. Ingresá tu WhatsApp o código arriba para buscarlos.
+          </div>`;
+        }
+        return;
+      }
+
+      if (!silencioso) {
+        box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); padding:22px;">Buscando tus alquileres...</div>';
+      }
+
+      try {
+        const res = await apiCall(payload);
+        if (!res.ok) throw new Error(res.error);
+        STATE.alquileres = res.alquileres || [];
+
+        const activosCount = STATE.alquileres.filter(a => a.esProximo).length;
+        const badge = document.getElementById('badgeAlquileres');
+        badge.style.display = activosCount ? 'block' : 'none';
+        badge.textContent = activosCount;
+
+        if (!silencioso || document.getElementById('tab-alquileres').classList.contains('active')) {
+          renderMisAlquileres();
+        }
+      } catch (err) {
+        if (!silencioso) {
+          box.innerHTML = '<div class="card" style="text-align:center; color:#fca5a5;">No se pudieron cargar tus alquileres.</div>';
+        }
+      }
+    }
+
+    function buscarAlquileresManual() {
+      const q = document.getElementById('alquileresSearchInput').value.trim();
+      if (!q) return showToast('Ingresá tu WhatsApp o el código de turno', true);
+      cargarMisAlquileres(false, q);
+    }
+
+    function renderMisAlquileres() {
+      const box = document.getElementById('misAlquileresList');
+      if (!STATE.alquileres.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); padding:22px;">
+          No encontramos reservas con esos datos. Si reservaste recién, probá buscar con el WhatsApp que cargaste.
+        </div>`;
+        return;
+      }
+
+      const mpActivo = STATE.config.MP_HABILITADO === 'SI';
+
+      box.innerHTML = STATE.alquileres.map(a => {
+        const esPadel = a.deporte === 'PADEL';
+        const cancelado = a.estado === 'CANCELADO' || a.estado === 'EXPIRADO';
+        const esperandoMP = a.estado === 'PENDIENTE_MP';
+        const pinGuardado = localStorage.getItem('rm_cap_' + a.turnoId) || '';
+
+        let badgeClass = 'b-fijo';
+        let badgeTxt = a.estadoPago;
+        if (cancelado) { badgeClass = 'b-ocupado'; badgeTxt = a.estado; }
+        else if (esperandoMP) { badgeClass = 'b-mp'; badgeTxt = 'Esperando Pago MP'; }
+        else if (String(a.estadoPago).startsWith('PAGADO')) { badgeClass = 'b-libre'; }
+
+        let accionesHtml = '';
+        if (!cancelado) {
+          if (esperandoMP) {
+            accionesHtml += `<button class="btn btn-mp" onclick="pagarSaldoMP('${a.turnoId}', 'SALDO')">💳 Completar Pago MP</button>`;
+            accionesHtml += `<button class="btn btn-ghost" onclick="verificarTurnoMPDesdeLista('${a.turnoId}')">🔄 Ya pagué, verificar</button>`;
+          } else {
+            if (a.saldoPendiente > 0 && mpActivo) {
+              accionesHtml += `<button class="btn btn-mp" onclick="pagarSaldoMP('${a.turnoId}', 'SALDO')">💳 Pagar Saldo (${fmtMoney(a.saldoPendiente)})</button>`;
+            }
+            accionesHtml += `<button class="btn btn-primary" onclick="abrirVaquitaPorCodigo('${a.turnoId}')">💸 La Vaquita</button>`;
+          }
+          accionesHtml += `<button class="btn btn-green" onclick="consultarAlquilerWsp('${a.turnoId}', '${a.deporte}', '${a.fecha}', '${a.horaLabel}')">📲 WhatsApp</button>`;
+        }
+
+        return `
+          <div class="rental-card ${esPadel ? 'is-padel' : ''} ${cancelado ? 'is-canceled' : ''}">
+            <div class="rental-top">
+              <div>
+                <div class="rental-sport-pill">${esPadel ? '🎾 Pádel' : '⚽ Fútbol 5'} • ${a.turnoId}</div>
+                <div style="font-size:15px; font-weight:900;">${a.equipo}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeTxt}</span>
+            </div>
+
+            <div class="rental-meta">
+              📅 ${a.fecha.split('-').reverse().join('/')} • ⏰ ${a.horaLabel} hs (${a.duracion}h)<br>
+              💳 Método: <strong>${a.metodoPago.replace('_', ' ')}</strong>
+              ${a.mpPaymentId ? ` • Op MP #${a.mpPaymentId.split(',')[0]}` : ''}
+              ${pinGuardado ? `<br>👑 PIN Capitán Vaquita: <strong style="color:#fde68a;">${pinGuardado}</strong>` : ''}
+            </div>
+
+            <div class="rental-money-row">
+              <div class="rm-box"><small>Total</small><strong>${fmtMoney(a.total)}</strong></div>
+              <div class="rm-box"><small>Pagado</small><strong style="color:#6ee7b7;">${fmtMoney(a.montoPagado)}</strong></div>
+              <div class="rm-box"><small>Saldo</small><strong style="color:${a.saldoPendiente > 0 ? '#fbbf24' : '#6ee7b7'};">${fmtMoney(a.saldoPendiente)}</strong></div>
+            </div>
+
+            <div class="rental-actions">${accionesHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function pagarSaldoMP(turnoId, tipoPagoMP) {
+      showToast('Generando link de Mercado Pago...');
+      try {
+        const res = await apiCall({
+          action: 'crearPagoSaldoMP',
+          turnoId,
+          tipoPagoMP: tipoPagoMP || 'SALDO',
+          returnUrl: window.location.origin + window.location.pathname
+        });
+        if (!res.ok) return showToast(res.error, true);
+        if (res.mp && res.mp.initPoint) {
+          window.location.href = res.mp.initPoint;
+        }
+      } catch (err) {
+        showToast('Error al conectar con Mercado Pago', true);
+      }
+    }
+
+    async function verificarTurnoMPDesdeLista(turnoId) {
+      showToast('Consultando estado en Mercado Pago...');
+      const res = await apiCall({ action: 'verificarPagoMP', turnoId });
+      if (!res.ok) return showToast(res.error, true);
+      if (res.aprobado) {
+        showToast('✅ ¡Pago confirmado en Mercado Pago!');
+      } else {
+        showToast('Estado en Mercado Pago: ' + (res.mpStatus || 'pendiente'), true);
+      }
+      cargarAgenda();
+      cargarMisAlquileres();
+    }
+
+    function consultarAlquilerWsp(turnoId, deporte, fecha, hora) {
+      const wsp = (STATE.config.WHATSAPP || '').replace(/\D/g, '');
+      const depTxt = deporte === 'PADEL' ? 'RM Pádel 🎾' : 'RM Fútbol 5 ⚽';
+      const txt = `Hola *${depTxt}*! Consulto por mi reserva *${turnoId}* del ${fecha} a las ${hora} hs.`;
+      window.open(`https://wa.me/${wsp}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    // ====== MANEJO DE RETORNO DESDE MERCADO PAGO ======
+    async function procesarRetornoMercadoPago(params) {
+      const mpResult = params.get('mp_result') || params.get('status') || '';
+      const turnoId = (params.get('turno_id') || params.get('external_reference') || '').toUpperCase();
+      const paymentId = params.get('payment_id') || params.get('collection_id') || '';
+
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (turnoId) guardarTurnoEnDispositivo(turnoId, '', '');
+      const depInferido = turnoId.startsWith('PD') ? 'PADEL' : 'FUTBOL';
+      applySportTheme(depInferido);
+      switchTab('alquileres', document.getElementById('navBtnAlquileres'));
+
+      if (mpResult === 'failure') {
+        showToast('❌ El pago no se completó. Podés reintentar desde Mis Alquileres.', true);
+        await cargarAgenda();
+        await cargarMisAlquileres();
+        return;
+      }
+
+      showToast('🔄 Verificando tu pago con Mercado Pago...');
+      const res = await apiCall({ action: 'verificarPagoMP', turnoId, paymentId });
+      await cargarAgenda();
+      await cargarMisAlquileres();
+
+      if (res.ok && res.turno) {
+        if (res.turno.deporte && res.turno.deporte !== STATE.deporte) {
+          applySportTheme(res.turno.deporte);
+        }
+        guardarTurnoEnDispositivo(res.turno.turnoId, res.turno.telefono, res.turno.capitanPin);
+        if (res.aprobado) {
+          abrirModalExito(
+            res.turno,
+            '¡Pago Acreditado!',
+            `💳 Mercado Pago confirmado (${res.turno.estadoPago}) • Pagado: ${fmtMoney(res.turno.montoPagado)}`
+          );
+        } else {
+          showToast('⏳ Tu pago está pendiente de acreditación. Te avisaremos en Mis Alquileres.', true);
+        }
+      } else {
+        showToast(res.error || 'No pudimos verificar el pago todavía. Tocá "Ya pagué, verificar" en Mis Alquileres.', true);
+      }
+    }
+
+    // ====== LA VAQUITA DIGITAL ======
+    async function buscarVaquita() {
+      const code = document.getElementById('vaquitaCodeInput').value.trim().toUpperCase();
+      if (!code) return showToast('Ingresá un código (ej: RM-1234 o PD-1234)', true);
+      showToast('Cargando Vaquita...');
+      const savedPin = localStorage.getItem('rm_cap_' + code) || '';
+      const res = await apiCall({ action: 'getVaquita', turnoId: code, capitanPin: savedPin });
+      if (!res.ok) return showToast(res.error, true);
+
+      if (res.data.deporte && res.data.deporte !== STATE.deporte) {
+        applySportTheme(res.data.deporte);
+      }
+
+      STATE.vaquita = res.data;
+      STATE.vaquitaDirtyIdx = new Set();
+
+      if (res.data.cerrada) {
+        document.getElementById('vaquitaPanel').style.display = 'none';
+        document.getElementById('vaquitaClosedPanel').style.display = 'block';
+        document.getElementById('vqClosedTitle').textContent = `${res.data.turno.turnoId} • ${res.data.turno.equipo}`;
+        document.getElementById('vqClosedMsg').textContent = res.data.motivoCierre;
+        return;
+      }
+
+      document.getElementById('vaquitaClosedPanel').style.display = 'none';
+      document.getElementById('vaquitaPanel').style.display = 'block';
+      renderVaquita();
+    }
+
+    async function activarModoCapitan() {
+      if (!STATE.vaquita) return;
+      const code = STATE.vaquita.turno.turnoId;
+      const pin = prompt('Ingresá el PIN de Capitán de 4 dígitos para ' + code + ':');
+      if (!pin) return;
+      const res = await apiCall({ action: 'getVaquita', turnoId: code, capitanPin: pin.trim() });
+      if (!res.ok) return showToast(res.error, true);
+      if (!res.data.esCapitan) return showToast('❌ PIN de Capitán incorrecto', true);
+
+      localStorage.setItem('rm_cap_' + code, pin.trim());
+      STATE.vaquita = res.data;
+      STATE.vaquitaDirtyIdx = new Set();
+      renderVaquita();
+      showToast('👑 ¡Modo Capitán activado! Ya podés controlar pagos.');
+    }
+
+    function renderVaquita() {
+      const v = STATE.vaquita;
+      const esCap = !!v.esCapitan;
+      const total = Number(v.turno.total || 0);
+      const count = v.totalJugadores;
+      const porPersona = Math.ceil(total / count);
+
+      let pagados = 0;
+      v.jugadores.forEach(j => { if (j.estado !== 'PENDIENTE') pagados++; });
+      const falta = Math.max(0, total - Math.min(total, pagados * porPersona));
+
+      document.getElementById('vqTitulo').textContent = `${v.turno.turnoId} • ${v.turno.equipo}`;
+      document.getElementById('vqHorario').textContent = v.esFijo
+        ? `${v.turno.fecha} • ${v.turno.horaLabel}`
+        : `${v.turno.fecha.slice(5)} • ${v.turno.horaLabel}`;
+      document.getElementById('vqTotal').textContent = fmtMoney(total);
+      document.getElementById('vqPorPersona').textContent = fmtMoney(porPersona);
+      document.getElementById('vqFalta').textContent = fmtMoney(falta);
+      document.getElementById('vqCount').textContent = count;
+
+      const roleBar = document.getElementById('vqRoleBar');
+      const roleText = document.getElementById('vqRoleText');
+      const btnCap = document.getElementById('btnSoyCapitan');
+      const btnMenos = document.getElementById('btnMenosJug');
+      const btnMas = document.getElementById('btnMasJug');
+      const btnSave = document.getElementById('btnGuardarVaquita');
+      const btnLimpiar = document.getElementById('btnLimpiarVaquitaCap');
+
+      if (esCap) {
+        roleBar.classList.add('capitan');
+        roleText.textContent = '👑 Modo Capitán • Control total de pagos';
+        btnCap.style.display = 'none';
+        btnMenos.style.display = 'inline-block';
+        btnMas.style.display = 'inline-block';
+        btnSave.textContent = '💾 Guardar Lista';
+        btnLimpiar.style.display = 'inline-flex';
+      } else {
+        roleBar.classList.remove('capitan');
+        roleText.textContent = '👤 Modo Jugador • Anotá tu nombre';
+        btnCap.style.display = 'inline-block';
+        btnMenos.style.display = 'none';
+        btnMas.style.display = 'none';
+        btnSave.textContent = '💾 Guardar mi Nombre';
+        btnLimpiar.style.display = 'none';
+      }
+
+      const list = document.getElementById('vaquitaList');
+      list.innerHTML = '';
+      v.jugadores.forEach((j, idx) => {
+        const row = document.createElement('div');
+        row.className = 'player-row';
+        const labelEstado = j.estado === 'PENDIENTE' ? '❌ Falta' : (j.estado === 'EFECTIVO' ? '💵 Efectivo' : '📲 Transf.');
+        const inputDisabled = (!esCap && idx === 0) ? 'disabled' : '';
+        const lockIcon = esCap ? '' : '🔒 ';
+
+        row.innerHTML = `
+          <input value="${j.nombre.replace(/"/g, '&quot;')}" ${inputDisabled}
+            oninput="editarNombreVaquita(${idx}, this.value)" />
+          <button class="pay-cycle st-${j.estado} ${esCap ? '' : 'locked'}"
+            onclick="ciclarPagoJugador(${idx})">${lockIcon}${labelEstado}</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function editarNombreVaquita(idx, val) {
+      STATE.vaquita.jugadores[idx].nombre = val;
+      STATE.vaquitaDirtyIdx.add(idx);
+    }
+
+    function ciclarPagoJugador(idx) {
+      if (!STATE.vaquita.esCapitan) return showToast('🔒 Solo el capitán puede cambiar el estado de pago', true);
+      const orden = ['PENDIENTE', 'TRANSFERENCIA', 'EFECTIVO'];
+      const actual = STATE.vaquita.jugadores[idx].estado;
+      STATE.vaquita.jugadores[idx].estado = orden[(orden.indexOf(actual) + 1) % orden.length];
+      renderVaquita();
+    }
+
+    function cambiarCantJugadores(delta) {
+      if (!STATE.vaquita.esCapitan) return;
+      const v = STATE.vaquita;
+      const nuevo = Math.max(2, Math.min(20, v.totalJugadores + delta));
+      v.totalJugadores = nuevo;
+      while (v.jugadores.length < nuevo) v.jugadores.push({ nombre: 'Jugador ' + (v.jugadores.length + 1), estado: 'PENDIENTE', nota: '' });
+      if (v.jugadores.length > nuevo) v.jugadores = v.jugadores.slice(0, nuevo);
+      renderVaquita();
+    }
+
+    async function guardarVaquita() {
+      const v = STATE.vaquita;
+      const code = v.turno.turnoId;
+      const savedPin = localStorage.getItem('rm_cap_' + code) || '';
+
+      let payload;
+      if (v.esCapitan) {
+        payload = { action: 'guardarVaquita', turnoId: code, capitanPin: savedPin, totalJugadores: v.totalJugadores, jugadores: v.jugadores };
+      } else {
+        const cambios = Array.from(STATE.vaquitaDirtyIdx)
+          .filter(i => i > 0)
+          .map(i => ({ index: i, nombre: v.jugadores[i].nombre }));
+        if (!cambios.length) return showToast('Escribí tu nombre en un casillero libre primero', true);
+        payload = { action: 'guardarVaquita', turnoId: code, cambios };
+      }
+
+      const res = await apiCall(payload);
+      if (!res.ok) return showToast(res.error, true);
+
+      STATE.vaquita.jugadores = res.jugadores || v.jugadores;
+      STATE.vaquita.totalJugadores = res.totalJugadores || v.totalJugadores;
+      STATE.vaquitaDirtyIdx = new Set();
+      renderVaquita();
+      showToast(v.esCapitan ? '✅ Lista y pagos guardados' : '✅ ¡Tu nombre quedó anotado!');
+    }
+
+    async function limpiarVaquitaCapitan() {
+      const v = STATE.vaquita;
+      if (!v || !v.esCapitan) return;
+      if (!confirm('¿Borrar todos los nombres y estados de pago de esta Vaquita para arrancar limpia en el próximo turno?')) return;
+      const code = v.turno.turnoId;
+      const savedPin = localStorage.getItem('rm_cap_' + code) || '';
+      const res = await apiCall({ action: 'limpiarVaquita', turnoId: code, capitanPin: savedPin });
+      if (!res.ok) return showToast(res.error, true);
+      showToast('🧹 ¡Vaquita limpiada! Lista en cero para el próximo partido.');
+      buscarVaquita();
+    }
+
+    function compartirVaquitaWsp() {
+      const v = STATE.vaquita;
+      const esPadel = v.deporte === 'PADEL';
+      const tituloDep = esPadel ? '🎾 *LA VAQUITA — RM PÁDEL*' : '⚽ *LA VAQUITA — RM FÚTBOL 5*';
+      const porPersona = Math.ceil(v.turno.total / v.totalJugadores);
+      const link = `${window.location.origin}${window.location.pathname}?vaquita=${v.turno.turnoId}`;
+      const lineas = v.jugadores.map(j => `${j.estado === 'PENDIENTE' ? '🔴' : '✅'} ${j.nombre} (${j.estado})`).join('%0A');
+      const txt = `${tituloDep} (${v.turno.turnoId})%0A📅 ${v.turno.fecha} a las ${v.turno.horaLabel}%0A💰 Son *${fmtMoney(porPersona)}* por jugador%0A🏦 Alias: *${STATE.config.ALIAS}*%0A%0A${lineas}%0A%0A✍️ *Entrá al link para anotar tu nombre en la lista:*%0A${encodeURIComponent(link)}`;
+      window.open(`https://wa.me/?text=${txt}`, '_blank');
+    }
+
+    // ====== BOLSA FALTA UNO ======
+    function renderFaltaUno() {
+      const box = document.getElementById('faltaUnoList');
+      const badge = document.getElementById('badgeFaltaUno');
+      const icon = STATE.deporte === 'PADEL' ? '🎾' : '⚽';
+      badge.style.display = STATE.faltaUno.length ? 'block' : 'none';
+      badge.textContent = STATE.faltaUno.length;
+      if (!STATE.faltaUno.length) {
+        box.innerHTML = `<p style="color:var(--muted); text-align:center; padding:16px;">No hay partidos de ${STATE.deporte === 'PADEL' ? 'pádel' : 'fútbol 5'} buscando jugadores ahora.</p>`;
+        return;
+      }
+      box.innerHTML = STATE.faltaUno.map(f => `
+        <div style="background:rgba(5,11,22,0.65); border:1px solid rgba(251,191,36,0.35); border-radius:14px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${icon} ${f.equipo}</strong>
+            <span class="badge b-fijo">Faltan ${f.faltan} (${f.posicion})</span>
+          </div>
+          <div style="font-size:12.5px; color:#cbd5e1; margin:6px 0;">
+            📅 ${f.fecha.split('-').reverse().join('/')} • ⏰ ${f.hora} hs • 💵 ~${fmtMoney(f.precioEstimado)}
+          </div>
+          ${f.nota ? `<div style="font-size:12px; color:var(--muted); margin-bottom:8px;">"${f.nota}"</div>` : ''}
+          <button class="btn btn-gold" style="padding:9px;" onclick="sumarseAPartido('${f.id}', '${f.equipo}')">✋ ¡Me sumo a jugar!</button>
+        </div>
+      `).join('');
+    }
+
+    function abrirModalFaltaUno() {
+      document.getElementById('fFecha').value = STATE.fecha;
+      const est = Math.ceil((STATE.sportConfig.precioHora || 25000) / (STATE.sportConfig.defaultJugadores || 10));
+      document.getElementById('fPrecio').value = est;
+      document.getElementById('modalFaltaUno').classList.add('open');
+    }
+
+    async function publicarFaltaUno() {
+      const equipo = document.getElementById('fEquipo').value.trim();
+      const telefono = document.getElementById('fTel').value.trim();
+      if (!equipo || !telefono) return showToast('Completá nombre y WhatsApp', true);
+      const res = await apiCall({
+        action: 'publicarFaltaUno',
+        deporte: STATE.deporte,
+        fecha: document.getElementById('fFecha').value,
+        hora: document.getElementById('fHora').value,
+        equipo,
+        telefono,
+        faltan: Number(document.getElementById('fFaltan').value),
+        posicion: document.getElementById('fPos').value,
+        precioEstimado: Number(document.getElementById('fPrecio').value),
+        nota: document.getElementById('fNota').value.trim()
+      });
+      if (res.ok) {
+        cerrarModal('modalFaltaUno');
+        showToast('🚀 Alerta publicada');
+        cargarAgenda();
+      }
+    }
+
+    async function sumarseAPartido(id, equipo) {
+      const nombre = prompt('¿Cuál es tu nombre para sumarte a ' + equipo + '?');
+      if (!nombre) return;
+      const tel = prompt('Tu WhatsApp (opcional):') || '';
+      const res = await apiCall({ action: 'sumarseFaltaUno', id, nombreJugador: nombre, telefonoJugador: tel });
+      if (!res.ok) return showToast(res.error, true);
+      showToast('🎉 ¡Te sumaste al partido!');
+      cargarAgenda();
+      if (res.telefonoCapitan) {
+        const depTxt = STATE.deporte === 'PADEL' ? 'RM Pádel 🎾' : 'RM Fútbol 5 ⚽';
+        window.open(`https://wa.me/${res.telefonoCapitan.replace(/\D/g, '')}?text=Hola! Soy ${encodeURIComponent(nombre)}, me sumé por ${encodeURIComponent(depTxt)} a ${encodeURIComponent(equipo)}`, '_blank');
+      }
+    }
+
+    // ====== TURNOS FIJOS ======
+    function renderFijosPublic() {
+      const box = document.getElementById('fijosPublicList');
+      if (!STATE.fijos.length) {
+        box.innerHTML = `<p style="color:var(--muted);">No hay turnos fijos cargados para ${STATE.deporte === 'PADEL' ? 'Pádel' : 'Fútbol 5'}.</p>`;
+        return;
+      }
+      box.innerHTML = STATE.fijos.map(f => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:11px; border-radius:12px; background:rgba(5,11,22,0.6); border:1px solid var(--border); margin-bottom:8px;">
+          <div>
+            <strong>${DIAS_SEM[f.diaSemana]} • ${String(f.horaInicio).padStart(2,'0')}:00 hs</strong>
+            <div style="font-size:12px; color:var(--muted);">🏆 ${f.equipo} (${f.duracion}h) • ${f.fijoId}</div>
+          </div>
+          <button class="copy-mini" onclick="abrirVaquitaPorCodigo('${f.fijoId}')">💸 Vaquita</button>
+        </div>
+      `).join('');
+    }
+
+    // ====== INIT ======
+    renderDateStrip();
+    applySportTheme('FUTBOL');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mp_result') || urlParams.get('collection_id') || urlParams.get('payment_id')) {
+      procesarRetornoMercadoPago(urlParams);
+    } else if (urlParams.get('vaquita')) {
+      const vqParam = urlParams.get('vaquita');
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      const depInferido = vqParam.toUpperCase().startsWith('PD') || vqParam.toUpperCase().startsWith('FIJOP') ? 'PADEL' : 'FUTBOL';
+      applySportTheme(depInferido);
+      cargarAgenda().then(() => abrirVaquitaPorCodigo(vqParam));
+      cargarMisAlquileres(true);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin — RM Complejo Deportivo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050b16;
+      --surface: rgba(13, 25, 45, 0.86);
+      --border: rgba(117, 170, 219, 0.25);
+      --celeste: #75aadb;
+      --accent: #75aadb;
+      --accent-bright: #9bd0ff;
+      --oro: #fbbf24;
+      --verde: #10b981;
+      --rojo: #ef4444;
+      --lluvia: #38bdf8;
+      --mp-blue: #009ee3;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --glow: rgba(117, 170, 219, 0.24);
+      --bar-grad: linear-gradient(180deg, #75aadb, #10b981);
+    }
+
+    /* TEMA PÁDEL EN ADMIN */
+    body.theme-padel {
+      --bg: #040918;
+      --surface: rgba(12, 23, 52, 0.88);
+      --border: rgba(56, 189, 248, 0.3);
+      --accent: #38bdf8;
+      --accent-bright: #d9f99d;
+      --glow: rgba(37, 99, 235, 0.36);
+      --bar-grad: linear-gradient(180deg, #c8ff00, #2563eb);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, var(--glow), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      transition: background 0.3s ease;
+    }
+
+    .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+
+    /* ==========================================
+       PANTALLA LOGIN + SELECCIÓN DE CANCHA
+       ========================================== */
+    .login-box {
+      max-width: 400px;
+      margin: 8vh auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0,0,0,0.62);
+    }
+    .crest {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #75aadb, #1e3a8a);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      border: 2px solid rgba(255,255,255,0.35);
+      position: relative;
+    }
+    .crest::after {
+      content: '★★★';
+      position: absolute;
+      top: -10px;
+      font-size: 9px;
+      color: var(--oro);
+      letter-spacing: 2px;
+    }
+
+    .login-sport-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+    .login-sport-card {
+      background: rgba(5, 11, 22, 0.72);
+      border: 1.5px solid rgba(117, 170, 219, 0.25);
+      border-radius: 16px;
+      padding: 14px 10px;
+      color: var(--muted);
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .login-sport-card .sp-ico { font-size: 28px; }
+    .login-sport-card strong { font-size: 14px; font-weight: 900; color: #fff; }
+    .login-sport-card small { font-size: 10.5px; }
+    .login-sport-card.sel-futbol {
+      background: linear-gradient(155deg, rgba(16,185,129,0.24), rgba(6,28,36,0.92));
+      border-color: #10b981;
+      color: #a7f3d0;
+      box-shadow: 0 10px 22px rgba(16,185,129,0.25);
+      transform: translateY(-2px);
+    }
+    .login-sport-card.sel-padel {
+      background: linear-gradient(155deg, rgba(37,99,235,0.34), rgba(10,20,56,0.95));
+      border-color: #c8ff00;
+      color: #d9f99d;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.35);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================
+       HEADER Y SELECTOR RÁPIDO
+       ========================================== */
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sport-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(6, 14, 29, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+    .sport-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+    .sport-tab.active-futbol {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #04130f;
+      box-shadow: 0 6px 16px rgba(16,185,129,0.35);
+    }
+    .sport-tab.active-padel {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      border: 1px solid rgba(200,255,0,0.55);
+      box-shadow: 0 6px 16px rgba(37,99,235,0.45);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Clima Switch */
+    .clima-card {
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(16,185,129,0.45);
+      background: linear-gradient(145deg, rgba(6,95,70,0.32), rgba(13,25,45,0.9));
+      transition: 0.25s;
+    }
+    body.theme-padel .clima-card:not(.rain) {
+      border-color: rgba(200,255,0,0.42);
+      background: linear-gradient(145deg, rgba(30,64,175,0.35), rgba(12,23,52,0.92));
+    }
+    .clima-card.rain {
+      border-color: rgba(56,189,248,0.6);
+      background: linear-gradient(145deg, rgba(14,116,144,0.45), rgba(13,25,45,0.92));
+    }
+    .clima-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-rain { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--accent-bright); margin: 9px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #060e1d;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 11px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { width: auto; padding: 7px 10px; font-size: 11px; border-radius: 9px; }
+    .btn-blue { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; }
+    .btn-mp { background: linear-gradient(135deg, #009ee3, #0073b1); color: #fff; }
+    .btn-green { background: #10b981; color: #050b16; }
+    .btn-gold { background: var(--oro); color: #050b16; }
+    .btn-red { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.1); }
+
+    /* Slot Row */
+    .admin-slot {
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(5,11,22,0.72);
+      border: 1px solid var(--border);
+    }
+    .admin-slot.LIBRE { border-left: 4px solid var(--verde); }
+    body.theme-padel .admin-slot.LIBRE { border-left-color: #c8ff00; }
+    .admin-slot.FIJO { border-left: 4px solid var(--oro); }
+    .admin-slot.CONFIRMADO { border-left: 4px solid var(--accent); }
+    .admin-slot.PENDIENTE { border-left: 4px solid var(--rojo); }
+    .admin-slot.PENDIENTE_MP { border-left: 4px solid var(--mp-blue); background: rgba(0,158,227,0.08); }
+
+    .slot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .slot-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ia-chip {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      background: rgba(117,170,219,0.14);
+      border: 1px solid rgba(117,170,219,0.3);
+      color: #e0f2fe;
+    }
+    .mp-chip {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      background: rgba(0,158,227,0.16);
+      border: 1px solid rgba(0,158,227,0.45);
+      color: #bae6fd;
+    }
+    .money-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .money-pill {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+    .p-ok { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+    .p-warn { background: rgba(251,191,36,0.22); color: #fde68a; }
+    .p-bad { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .p-rain { background: rgba(56,189,248,0.25); color: #bae6fd; }
+    .p-mp { background: rgba(0,158,227,0.26); color: #7dd3fc; }
+
+    /* Analytics & Scope Switch */
+    .scope-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(5,11,22,0.75);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .scope-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: rgba(117,170,219,0.24);
+      color: #fff;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: linear-gradient(155deg, rgba(17,33,61,0.95), rgba(6,14,29,0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .kpi small { font-size: 11px; color: var(--accent-bright); font-weight: 700; text-transform: uppercase; }
+    .kpi h3 { font-size: 24px; font-weight: 900; margin: 4px 0 2px; }
+    .kpi span { display: block; font-size: 12px; color: var(--muted); }
+    .kpi .kpi-cobrado { font-size: 11px; color: #6ee7b7; font-weight: 700; margin-top: 3px; }
+
+    /* Bar Chart */
+    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 16px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 8px 8px 3px 3px;
+      background: var(--bar-grad);
+      min-height: 6px;
+      transition: height 0.4s ease;
+    }
+    .bar-col small { font-size: 10px; color: var(--muted); }
+    .bar-val { font-size: 10px; font-weight: 800; color: #fff; }
+
+    .cfg-section-title {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cfg-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 536px;
+      background: rgba(8,17,33,0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: rgba(117,170,219,0.22); color: #fff; }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--verde);
+      color: #050b16;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 99;
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- PANTALLA LOGIN + ELECCIÓN INICIAL DE CANCHA -->
+  <div id="loginScreen" class="login-box">
+    <div class="crest">RM</div>
+    <h2 style="font-weight:900; margin-bottom:4px;">Panel Administrador</h2>
+    <p style="font-size:13px; color:var(--muted);">Elegí la cancha e ingresá tu PIN</p>
+
+    <div class="login-sport-grid">
+      <button type="button" id="loginCardFutbol" class="login-sport-card sel-futbol" onclick="seleccionarDeporteLogin('FUTBOL')">
+        <span class="sp-ico">⚽</span>
+        <strong>Fútbol 5</strong>
+        <small>Césped Sintético</small>
+      </button>
+      <button type="button" id="loginCardPadel" class="login-sport-card" onclick="seleccionarDeporteLogin('PADEL')">
+        <span class="sp-ico">🎾</span>
+        <strong>Pádel</strong>
+        <small>Pista Blindex Pro</small>
+      </button>
+    </div>
+
+    <input id="pinInput" type="password" placeholder="PIN Administrador (defecto: 1234)"
+      style="text-align:center; letter-spacing:4px; font-size:18px; margin-bottom:12px;"
+      onkeydown="if(event.key==='Enter') iniciarSesion()" />
+    <button class="btn btn-blue" id="btnLoginSubmit" onclick="iniciarSesion()">🔓 Ingresar a Fútbol 5</button>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="adminApp" class="wrap" style="display:none;">
+    <header class="topbar">
+      <div>
+        <h1 id="adminHeaderTitle" style="font-size:19px; font-weight:900;">⚽ RM Fútbol 5 — Admin</h1>
+        <small id="adminHeaderSub" style="color:var(--accent-bright);">Gestión en tiempo real</small>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="cargarDashboard()">🔄 Actualizar</button>
+    </header>
+
+    <!-- SELECTOR RÁPIDO FÚTBOL 5 / PÁDEL -->
+    <div class="sport-switcher">
+      <button id="swAdminFutbol" class="sport-tab active-futbol" onclick="cambiarDeporteAdmin('FUTBOL')">⚽ Fútbol 5</button>
+      <button id="swAdminPadel" class="sport-tab" onclick="cambiarDeporteAdmin('PADEL')">🎾 Pádel</button>
+    </div>
+
+    <!-- TAB 1: AGENDA DIARIA + CLIMA INDEPENDIENTE -->
+    <section id="pane-agenda" class="tab-pane active">
+      <div id="climaCard" class="clima-card">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span id="climaTitulo">☀️ Estado: Cancha Habilitada</span>
+          <span id="climaPill" class="pill p-ok">Libre</span>
+        </div>
+        <input id="climaMsgInput" placeholder="Aviso para clientes (ej: Suspendido por lluvia)" />
+        <div class="clima-btns">
+          <button class="btn btn-green" onclick="cambiarEstadoCancha('HABILITADA')">☀️ Cancha Libre</button>
+          <button class="btn btn-rain" onclick="cambiarEstadoCancha('LLUVIA')">🌧️ Suspender Lluvia</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:8px; align-items:center;">
+        <input id="adminFecha" type="date" onchange="cargarDashboard()" />
+        <button class="btn btn-sm btn-green" onclick="crearTurnoManualRapido()">+ Turno</button>
+      </div>
+
+      <div id="adminSlotsList"></div>
+    </section>
+
+    <!-- TAB 2: TURNOS FIJOS POR DEPORTE -->
+    <section id="pane-fijos" class="tab-pane">
+      <div class="card">
+        <div class="card-title" id="fijosFormTitle">➕ Agregar Turno Fijo — Fútbol 5</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Día de la semana</label>
+            <select id="nfDia">
+              <option value="1">Lunes</option>
+              <option value="2">Martes</option>
+              <option value="3" selected>Miércoles</option>
+              <option value="4">Jueves</option>
+              <option value="5">Viernes</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label>Hora inicio</label>
+            <input id="nfHora" type="number" value="22" min="8" max="23" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Duración (hs)</label>
+            <select id="nfDur">
+              <option value="1">1 Hora</option>
+              <option value="2">2 Horas</option>
+              <option value="3">3 Horas</option>
+              <option value="4">4 Horas</option>
+            </select>
+          </div>
+          <div>
+            <label>WhatsApp Capitán</label>
+            <input id="nfTel" placeholder="549387..." />
+          </div>
+        </div>
+        <label id="nfEquipoLabel">Nombre del Equipo</label>
+        <input id="nfEquipo" placeholder="Ej: Mi Equipo (Mié 22hs)" />
+        <button class="btn btn-gold" style="margin-top:12px;" onclick="guardarNuevoFijo()">🏆 Guardar Turno Fijo</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="fijosListTitle">📋 Turnos Fijos Activos (con PIN de Capitán)</div>
+        <div id="adminFijosList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAZABILIDAD (CANCHA ACTUAL vs TOTAL COMPLEJO) -->
+    <section id="pane-metricas" class="tab-pane">
+      <div class="scope-switch">
+        <button id="scopeSportBtn" class="scope-btn active" onclick="cambiarAlcanceMetricas('SPORT')">⚽ Solo Fútbol 5</button>
+        <button id="scopeAllBtn" class="scope-btn" onclick="cambiarAlcanceMetricas('ALL')">🏢 Total Complejo</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <small>Hoy</small>
+          <h3 id="mDiaTurnos">0</h3>
+          <span id="mDiaMoney">$0 • 0 hs</span>
+          <span id="mDiaCobrado" class="kpi-cobrado">Cobrado: $0</span>
+        </div>
+        <div class="kpi">
+          <small>Esta Semana</small>
+          <h3 id="mSemTurnos">0</h3>
+          <span id="mSemMoney">$0 • 0 hs</span>
+          <span id="mSemCobrado" class="kpi-cobrado">Cobrado: $0</span>
+        </div>
+        <div class="kpi">
+          <small>Este Mes</small>
+          <h3 id="mMesTurnos">0</h3>
+          <span id="mMesMoney">$0 • 0 hs</span>
+          <span id="mMesCobrado" class="kpi-cobrado">Cobrado: $0</span>
+        </div>
+        <div class="kpi">
+          <small>Este Año</small>
+          <h3 id="mAnioTurnos">0</h3>
+          <span id="mAnioMoney">$0 • 0 hs</span>
+          <span id="mAnioCobrado" class="kpi-cobrado">Cobrado: $0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Turnos últimos 7 días</div>
+        <div id="chart7" class="chart-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 Trazabilidad Mensual del Año</div>
+        <div id="tablaMeses" style="font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CONFIGURACIÓN (GENERAL + FÚTBOL 5 + PÁDEL + MERCADO PAGO + IA) -->
+    <section id="pane-config" class="tab-pane">
+      <div class="card">
+        <div class="card-title">⚙️ Configuración del Complejo</div>
+
+        <label>Nombre del Complejo</label>
+        <input id="cNombre" />
+
+        <label>Titular de la Cuenta (para validación IA)</label>
+        <input id="cTitular" />
+
+        <label>Alias Bancario / Mercado Pago</label>
+        <input id="cAlias" />
+
+        <label>CBU / CVU</label>
+        <input id="cCbu" />
+
+        <label>WhatsApp de Reservas (con 549...)</label>
+        <input id="cWsp" />
+
+        <!-- BLOQUE FÚTBOL 5 -->
+        <div class="cfg-section-title">⚽ Configuración Cancha de Fútbol 5</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Precio por Hora ($)</label>
+            <input id="cPrecio" type="number" />
+          </div>
+          <div>
+            <label>Seña Mínima ($)</label>
+            <input id="cSenia" type="number" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Hora Apertura</label>
+            <input id="cAp" type="number" />
+          </div>
+          <div>
+            <label>Último Turno</label>
+            <input id="cCi" type="number" />
+          </div>
+        </div>
+
+        <!-- BLOQUE PÁDEL -->
+        <div class="cfg-section-title">🎾 Configuración Cancha de Pádel</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Precio por Hora ($)</label>
+            <input id="cPrecioPadel" type="number" />
+          </div>
+          <div>
+            <label>Seña Mínima ($)</label>
+            <input id="cSeniaPadel" type="number" />
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <label>Hora Apertura</label>
+            <input id="cApPadel" type="number" />
+          </div>
+          <div>
+            <label>Último Turno</label>
+            <input id="cCiPadel" type="number" />
+          </div>
+        </div>
+
+        <!-- BLOQUE MERCADO PAGO -->
+        <div class="cfg-section-title">💳 Integración Mercado Pago (Checkout Pro)</div>
+        <label>Habilitar pagos online con Mercado Pago</label>
+        <select id="cMpActivo">
+          <option value="SI">SI — Mostrar botón de Mercado Pago a los clientes</option>
+          <option value="NO">NO — Ocultar Mercado Pago (solo Transferencia / Efectivo)</option>
+        </select>
+
+        <label>Access Token de Mercado Pago (APP_USR-... o TEST-...)</label>
+        <input id="cMpToken" type="password" placeholder="APP_USR-..." />
+        <p class="cfg-hint">
+          Usá el token <strong>TEST-...</strong> para probar y cambialo por <strong>APP_USR-...</strong> (Producción) cuando quieras cobrar dinero real. El token queda protegido solo en Google Sheets.
+        </p>
+
+        <!-- SEGURIDAD E IA -->
+        <div class="cfg-section-title">🤖 Inteligencia Artificial y Seguridad</div>
+        <label>API Key de Gemini (Google AI Studio)</label>
+        <input id="cGeminiKey" type="password" placeholder="AIzaSy..." />
+
+        <label>PIN Administrador</label>
+        <input id="cPin" />
+
+        <button class="btn btn-blue" style="margin-top:14px;" onclick="guardarConfig()">💾 Guardar Toda la Configuración</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV ADMIN -->
+  <nav id="adminNav" class="bottom-nav" style="display:none;">
+    <button class="nav-btn active" onclick="switchPane('agenda', this)"><span>📅</span>Agenda</button>
+    <button class="nav-btn" onclick="switchPane('fijos', this)"><span>🏆</span>Fijos</button>
+    <button class="nav-btn" onclick="switchPane('metricas', this)"><span>📊</span>Métricas</button>
+    <button class="nav-btn" onclick="switchPane('config', this)"><span>⚙️</span>Config</button>
+  </nav>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyAtbgLyFhslpYip20CUuRe_92q0Nu2ogWWYuET_IJnXgDHYWExMoYUjEntBmB5gHAW/exec';
+    const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+    let ADMIN_PIN = '';
+    let CURRENT_SPORT = 'FUTBOL';
+    let METRICS_SCOPE = 'SPORT'; // 'SPORT' | 'ALL'
+    let DATA = null;
+
+    function getLocalTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function toast(msg, err) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = err ? '#ef4444' : '#10b981';
+      t.style.color = err ? '#fff' : '#050b16';
+      t.style.display = 'block';
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    function fmtMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
+    }
+
+    async function api(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: ADMIN_PIN })
+      });
+      return await res.json();
+    }
+
+    // ====== ELECCIÓN DE DEPORTE EN LOGIN Y HEADER ======
+    function seleccionarDeporteLogin(dep) {
+      CURRENT_SPORT = dep === 'PADEL' ? 'PADEL' : 'FUTBOL';
+      const esPadel = CURRENT_SPORT === 'PADEL';
+      document.getElementById('loginCardFutbol').className = 'login-sport-card' + (!esPadel ? ' sel-futbol' : '');
+      document.getElementById('loginCardPadel').className = 'login-sport-card' + (esPadel ? ' sel-padel' : '');
+      document.getElementById('btnLoginSubmit').textContent = esPadel ? '🔓 Ingresar a Pádel' : '🔓 Ingresar a Fútbol 5';
+      document.body.classList.toggle('theme-padel', esPadel);
+    }
+
+    function applyAdminTheme(dep) {
+      CURRENT_SPORT = dep === 'PADEL' ? 'PADEL' : 'FUTBOL';
+      const esPadel = CURRENT_SPORT === 'PADEL';
+
+      document.body.classList.toggle('theme-padel', esPadel);
+      document.getElementById('swAdminFutbol').className = 'sport-tab' + (!esPadel ? ' active-futbol' : '');
+      document.getElementById('swAdminPadel').className = 'sport-tab' + (esPadel ? ' active-padel' : '');
+
+      document.getElementById('adminHeaderTitle').textContent = esPadel ? '🎾 RM Pádel — Admin' : '⚽ RM Fútbol 5 — Admin';
+      document.getElementById('adminHeaderSub').textContent = esPadel ? 'Gestión Pista de Pádel en vivo' : 'Gestión Cancha Fútbol 5 en vivo';
+
+      document.getElementById('fijosFormTitle').textContent = esPadel ? '➕ Agregar Turno Fijo — Pádel' : '➕ Agregar Turno Fijo — Fútbol 5';
+      document.getElementById('fijosListTitle').textContent = esPadel ? '📋 Turnos Fijos Pádel (con PIN)' : '📋 Turnos Fijos Fútbol 5 (con PIN)';
+      document.getElementById('nfEquipoLabel').textContent = esPadel ? 'Nombre de Pareja / Jugadores' : 'Nombre del Equipo';
+      document.getElementById('nfEquipo').placeholder = esPadel ? 'Ej: Pareja Martes 20hs' : 'Ej: Mi Equipo (Mié 22hs)';
+
+      document.getElementById('scopeSportBtn').textContent = esPadel ? '🎾 Solo Pádel' : '⚽ Solo Fútbol 5';
+    }
+
+    function cambiarDeporteAdmin(dep) {
+      applyAdminTheme(dep);
+      cargarDashboard();
+    }
+
+    async function iniciarSesion() {
+      ADMIN_PIN = document.getElementById('pinInput').value.trim();
+      const res = await api({ action: 'adminLogin' });
+      if (!res.ok) return toast('PIN incorrecto', true);
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      document.getElementById('adminNav').style.display = 'grid';
+      document.getElementById('adminFecha').value = getLocalTodayISO();
+      applyAdminTheme(CURRENT_SPORT);
+      cargarDashboard();
+    }
+
+    function switchPane(name, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('pane-' + name).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    async function cargarDashboard() {
+      const fecha = document.getElementById('adminFecha').value;
+      const box = document.getElementById('adminSlotsList');
+      box.innerHTML = '<p style="color:var(--muted); text-align:center; padding:18px;">Cargando agenda...</p>';
+
+      const res = await api({ action: 'adminGetDashboard', fecha, deporte: CURRENT_SPORT });
+      if (!res.ok) return toast(res.error, true);
+      DATA = res.data;
+
+      renderClimaAdmin();
+      renderAdminAgenda();
+      renderAdminFijos();
+      renderMetricas();
+      fillConfig();
+    }
+
+    // ====== CLIMA INDEPENDIENTE POR CANCHA ======
+    function renderClimaAdmin() {
+      const sc = DATA.sportConfig || {};
+      const esLluvia = (sc.estadoCancha || 'HABILITADA') === 'LLUVIA';
+      const nombreCancha = CURRENT_SPORT === 'PADEL' ? 'Pádel' : 'Fútbol 5';
+      const card = document.getElementById('climaCard');
+      const pill = document.getElementById('climaPill');
+      document.getElementById('climaMsgInput').value = sc.mensajeClima || '';
+
+      if (esLluvia) {
+        card.classList.add('rain');
+        document.getElementById('climaTitulo').textContent = `🌧️ ${nombreCancha}: Suspendida por Lluvia`;
+        pill.className = 'pill p-rain';
+        pill.textContent = 'Lluvia';
+      } else {
+        card.classList.remove('rain');
+        document.getElementById('climaTitulo').textContent = `☀️ ${nombreCancha}: Cancha Habilitada`;
+        pill.className = 'pill p-ok';
+        pill.textContent = 'Libre';
+      }
+    }
+
+    async function cambiarEstadoCancha(estado) {
+      const inp = document.getElementById('climaMsgInput').value.trim();
+      const nombreCancha = CURRENT_SPORT === 'PADEL' ? 'pádel' : 'fútbol 5';
+      const mensaje = estado === 'LLUVIA'
+        ? (inp && !inp.includes('normal') && !inp.includes('lista para jugar') ? inp : `Cancha de ${nombreCancha} suspendida por lluvia hoy. Escribinos por WhatsApp para reprogramar tu turno.`)
+        : `Cancha de ${nombreCancha} habilitada. ¡Se juega normal!`;
+
+      const res = await api({
+        action: 'adminCambiarEstadoCancha',
+        deporte: CURRENT_SPORT,
+        estado,
+        mensaje
+      });
+      if (res.ok) {
+        toast(estado === 'LLUVIA' ? `🌧️ ${nombreCancha.toUpperCase()} suspendida por lluvia` : `☀️ ${nombreCancha.toUpperCase()} habilitada`);
+        cargarDashboard();
+      }
+    }
+
+    // ====== AGENDA DIARIA (CON DETALLE MERCADO PAGO) ======
+    function renderAdminAgenda() {
+      const box = document.getElementById('adminSlotsList');
+      box.innerHTML = '';
+
+      DATA.slots.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'admin-slot ' + s.estado;
+
+        if (s.estado === 'LIBRE') {
+          div.innerHTML = `
+            <div class="slot-head">
+              <strong>${s.horaLabel} hs</strong>
+              <span class="pill p-ok">Libre</span>
+            </div>
+            <button class="btn btn-sm btn-ghost" onclick="reservarManual(${s.hora})">+ Cargar Reserva Aquí</button>
+          `;
+        } else if (s.estado === 'FIJO') {
+          div.innerHTML = `
+            <div class="slot-head">
+              <strong>${s.horaLabel} hs • 🏆 ${s.equipo} (${s.fijoId})</strong>
+              <span class="pill p-warn">Turno Fijo</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">
+              Duración: ${s.duracion}h • Total: ${fmtMoney(s.total)}<br>
+              👑 PIN Capitán Vaquita: <strong style="color:#fde68a;">${s.capitanPin || '----'}</strong>
+            </div>
+            <div class="slot-actions">
+              <button class="btn btn-sm btn-green" onclick="gestionarFijoDia('${s.fijoId}', 'CONFIRMAR_PAGO')">✅ Cobrar Hoy y Limpiar Vaquita</button>
+              <button class="btn btn-sm btn-red" onclick="gestionarFijoDia('${s.fijoId}', 'LIBERAR')">🔓 Liberar solo Hoy</button>
+            </div>
+          `;
+        } else {
+          const esPendienteMP = s.estado === 'PENDIENTE_MP';
+          const esPagadoExacto = String(s.estadoPago || '') === 'PAGADO';
+          const esPagadoParcialOFull = String(s.estadoPago || '').startsWith('PAGADO');
+          const esMercadoPago = s.metodoPago === 'MERCADO_PAGO' || !!s.mpPaymentId || esPendienteMP;
+          const montoPagado = Number(s.montoPagado) || 0;
+          const saldo = Number(s.saldoPendiente !== undefined ? s.saldoPendiente : Math.max(0, (s.total || 0) - montoPagado));
+
+          let pillClass = 'p-warn';
+          let pillText = s.estadoPago;
+          if (esPendienteMP) { pillClass = 'p-mp'; pillText = 'Esperando MP'; }
+          else if (esPagadoParcialOFull) { pillClass = 'p-ok'; }
+
+          const mpChipHtml = esMercadoPago
+            ? `<div class="mp-chip">
+                 💳 <strong>Mercado Pago:</strong> ${s.mpStatus ? s.mpStatus.toUpperCase() : 'SIN ACREDITAR'}
+                 ${s.mpPaymentId ? ` • Op #${s.mpPaymentId}` : ' • Retenido 20 min hasta acreditar'}
+               </div>`
+            : '';
+
+          const botonSaldoTexto = saldo > 0 && montoPagado > 0
+            ? `💵 Cobrar Saldo (${fmtMoney(saldo)}) y Cerrar`
+            : '💵 Cobrar y Cerrar Vaquita';
+
+          div.innerHTML = `
+            <div class="slot-head">
+              <strong>${s.horaLabel} hs • ${s.equipo} (${s.turnoId})</strong>
+              <span class="pill ${pillClass}">${pillText}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">
+              👤 ${s.cliente} • 📞 ${s.telefono || '-'} • ${String(s.metodoPago || '').replace('_', ' ')} • ${s.duracion}h
+              ${s.capitanPin ? `<br>👑 PIN Capitán Vaquita: <strong style="color:#fde68a;">${s.capitanPin}</strong>` : ''}
+              ${s.comprobanteRef ? `<br>🧾 Ref: ${s.comprobanteRef}` : ''}
+            </div>
+
+            <div class="money-pills">
+              <span class="money-pill">Total: ${fmtMoney(s.total)}</span>
+              <span class="money-pill" style="color:#6ee7b7;">Pagado: ${fmtMoney(montoPagado)}</span>
+              <span class="money-pill" style="color:${saldo > 0 ? '#fde68a' : '#6ee7b7'};">Saldo: ${fmtMoney(saldo)}</span>
+            </div>
+
+            ${mpChipHtml}
+            ${s.validacionIA ? `<div class="ia-chip">🤖 <strong>IA:</strong> ${s.validacionIA}</div>` : ''}
+
+            <div class="slot-actions">
+              ${(esMercadoPago || saldo > 0) && DATA.config.MP_HABILITADO === 'SI'
+                ? `<button class="btn btn-sm btn-mp" onclick="sincronizarPagoMP('${s.turnoId}', '${s.mpPaymentId || ''}')">🔄 Verificar en MP</button>`
+                : ''}
+              ${s.comprobanteUrl ? `<a class="btn btn-sm btn-gold" href="${s.comprobanteUrl}" target="_blank">🖼️ Ver Comprobante</a>` : ''}
+              ${!esPagadoExacto ? `<button class="btn btn-sm btn-green" onclick="actualizarTurno('${s.turnoId}', 'CONFIRMADO', 'PAGADO')">${botonSaldoTexto}</button>` : ''}
+              ${esPagadoParcialOFull && !esPagadoExacto ? `<button class="btn btn-sm btn-ghost" onclick="limpiarVaquitaAdmin('${s.turnoId}')">🧹 Limpiar Vaquita</button>` : ''}
+              ${s.estado !== 'CONFIRMADO' && !esPendienteMP ? `<button class="btn btn-sm btn-blue" onclick="actualizarTurno('${s.turnoId}', 'CONFIRMADO', '')">✔ Confirmar</button>` : ''}
+              <button class="btn btn-sm btn-red" onclick="cancelarTurno('${s.turnoId}')">✕ Cancelar Turno</button>
+            </div>
+          `;
+        }
+        box.appendChild(div);
+      });
+    }
+
+    async function sincronizarPagoMP(turnoId, paymentId) {
+      toast('🔄 Consultando pago en Mercado Pago...');
+      const res = await api({ action: 'adminSincronizarPagoMP', turnoId, paymentId });
+      if (!res.ok) return toast(res.error || 'Sin pagos acreditados todavía en MP', true);
+      if (res.aprobado) {
+        toast(`✅ ¡Pago MP acreditado! (${res.turno.estadoPago})`);
+      } else {
+        toast(`Estado en MP: ${res.mpStatus || 'pendiente'}`, true);
+      }
+      cargarDashboard();
+    }
+
+    async function actualizarTurno(turnoId, nuevoEstado, estadoPago) {
+      const res = await api({ action: 'adminActualizarEstado', turnoId, nuevoEstado, estadoPago });
+      if (res.ok) {
+        toast(estadoPago === 'PAGADO' ? '💵 Turno cobrado y Vaquita limpiada' : 'Turno actualizado');
+        cargarDashboard();
+      }
+    }
+
+    async function limpiarVaquitaAdmin(turnoId) {
+      if (!confirm('¿Limpiar y borrar la lista de La Vaquita de ' + turnoId + '?')) return;
+      const res = await api({ action: 'adminLimpiarVaquita', turnoId });
+      if (res.ok) {
+        toast('🧹 Vaquita limpiada');
+        cargarDashboard();
+      }
+    }
+
+    async function cancelarTurno(turnoId) {
+      if (!confirm('¿Cancelar el turno ' + turnoId + ' y liberar la cancha?')) return;
+      const res = await api({ action: 'adminActualizarEstado', turnoId, nuevoEstado: 'CANCELADO', estadoPago: 'CANCELADO' });
+      if (res.ok) {
+        toast('Turno cancelado y horario liberado');
+        cargarDashboard();
+      }
+    }
+
+    async function gestionarFijoDia(fijoId, accion) {
+      const msg = accion === 'LIBERAR'
+        ? '¿Liberar este horario SOLO para hoy y limpiar su Vaquita?'
+        : '¿Registrar el cobro de hoy y limpiar automáticamente La Vaquita para el próximo partido?';
+      if (!confirm(msg)) return;
+      const res = await api({ action: 'adminGestionarFijoDia', fijoId, fecha: DATA.fecha, accion });
+      if (res.ok) {
+        toast(accion === 'LIBERAR' ? '🔓 Liberado hoy y Vaquita limpia' : '✅ Cobrado hoy y Vaquita limpia para la próxima');
+        cargarDashboard();
+      }
+    }
+
+    async function reservarManual(hora) {
+      const depTxt = CURRENT_SPORT === 'PADEL' ? 'Pádel' : 'Fútbol 5';
+      const cliente = prompt(`Nombre del cliente / equipo (${depTxt}) para las ${hora}:00 hs:`);
+      if (!cliente) return;
+      const dur = Number(prompt('Duración en horas (1 a 4):', '1')) || 1;
+      const res = await api({
+        action: 'crearReserva',
+        deporte: CURRENT_SPORT,
+        fecha: DATA.fecha,
+        horaInicio: hora,
+        duracion: dur,
+        cliente,
+        equipo: cliente,
+        telefono: '',
+        metodoPago: 'EFECTIVO',
+        esAdmin: true,
+        estadoPago: 'PENDIENTE'
+      });
+      if (res.ok) {
+        toast(`Turno ${res.turno.turnoId} cargado (PIN Cap: ${res.turno.capitanPin})`);
+        cargarDashboard();
+      } else {
+        toast(res.error, true);
+      }
+    }
+
+    function crearTurnoManualRapido() {
+      const h = Number(prompt('¿Para qué hora querés cargar el turno? (ej: 20)'));
+      if (h) reservarManual(h);
+    }
+
+    // ====== TURNOS FIJOS POR DEPORTE ======
+    function renderAdminFijos() {
+      const box = document.getElementById('adminFijosList');
+      box.innerHTML = DATA.turnosFijos.map(f => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px; border-radius:12px; background:#060e1d; border:1px solid var(--border); margin-bottom:8px;">
+          <div>
+            <strong>${DIAS[f.diaSemana]} ${String(f.horaInicio).padStart(2,'0')}:00 hs (${f.duracion}h) • ${f.fijoId}</strong>
+            <div style="font-size:12px; color:var(--muted);">
+              🏆 ${f.equipo} • 📞 ${f.telefono || 'Sin tel'}<br>
+              👑 PIN Capitán Vaquita: <strong style="color:#fde68a;">${f.capitanPin || '----'}</strong>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <button class="btn btn-sm btn-ghost" onclick="limpiarVaquitaAdmin('${f.fijoId}')">🧹 Limpiar</button>
+            <button class="btn btn-sm btn-red" onclick="eliminarFijo('${f.fijoId}')">Quitar</button>
+          </div>
+        </div>
+      `).join('') || `<p style="color:var(--muted);">Sin turnos fijos cargados para ${CURRENT_SPORT === 'PADEL' ? 'Pádel' : 'Fútbol 5'}.</p>`;
+    }
+
+    async function guardarNuevoFijo() {
+      const equipo = document.getElementById('nfEquipo').value.trim();
+      if (!equipo) return toast('Ingresá el nombre del equipo o pareja', true);
+      const res = await api({
+        action: 'adminGuardarFijo',
+        deporte: CURRENT_SPORT,
+        diaSemana: Number(document.getElementById('nfDia').value),
+        horaInicio: Number(document.getElementById('nfHora').value),
+        duracion: Number(document.getElementById('nfDur').value),
+        equipo,
+        telefono: document.getElementById('nfTel').value.trim()
+      });
+      if (res.ok) {
+        document.getElementById('nfEquipo').value = '';
+        toast(`Turno fijo ${res.fijoId} creado • PIN Capitán: ${res.capitanPin}`);
+        cargarDashboard();
+      }
+    }
+
+    async function eliminarFijo(fijoId) {
+      if (!confirm('¿Dar de baja este turno fijo semanal?')) return;
+      const res = await api({ action: 'adminEliminarFijo', fijoId });
+      if (res.ok) {
+        toast('Turno fijo eliminado');
+        cargarDashboard();
+      }
+    }
+
+    // ====== TRAZABILIDAD (CANCHA ACTUAL vs TOTAL COMPLEJO) ======
+    function cambiarAlcanceMetricas(scope) {
+      METRICS_SCOPE = scope;
+      document.getElementById('scopeSportBtn').classList.toggle('active', scope === 'SPORT');
+      document.getElementById('scopeAllBtn').classList.toggle('active', scope === 'ALL');
+      renderMetricas();
+    }
+
+    function renderMetricas() {
+      if (!DATA) return;
+      const m = METRICS_SCOPE === 'ALL' ? DATA.metricasComplejo : DATA.metricas;
+      const fill = (pref, b) => {
+        document.getElementById(pref + 'Turnos').textContent = b.turnos + ' turnos';
+        document.getElementById(pref + 'Money').textContent = `${fmtMoney(b.total)} • ${b.horas} hs`;
+        document.getElementById(pref + 'Cobrado').textContent = `Cobrado: ${fmtMoney(b.cobrado)}`;
+      };
+      fill('mDia', m.dia);
+      fill('mSem', m.semana);
+      fill('mMes', m.mes);
+      fill('mAnio', m.anio);
+
+      const max7 = Math.max(1, ...m.ultimos7.map(x => x.turnos));
+      document.getElementById('chart7').innerHTML = m.ultimos7.map(d => {
+        const pct = Math.round((d.turnos / max7) * 100);
+        return `
+          <div class="bar-col">
+            <span class="bar-val">${d.turnos}</span>
+            <div class="bar-fill" style="height:${Math.max(8, pct)}%;"></div>
+            <small>${d.label}</small>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tablaMeses').innerHTML = m.porMes.map(x => `
+        <div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+          <span>${x.mes}</span>
+          <span><strong>${x.turnos}</strong> turnos</span>
+          <span style="color:var(--verde); font-weight:700;">${fmtMoney(x.total)}</span>
+        </div>
+      `).join('');
+    }
+
+    // ====== CONFIGURACIÓN GENERAL + FÚTBOL 5 + PÁDEL + MERCADO PAGO ======
+    function fillConfig() {
+      const c = DATA.config;
+      document.getElementById('cNombre').value = c.NOMBRE_COMPLEJO || '';
+      document.getElementById('cTitular').value = c.TITULAR || '';
+      document.getElementById('cAlias').value = c.ALIAS || '';
+      document.getElementById('cCbu').value = c.CBU || '';
+      document.getElementById('cWsp').value = c.WHATSAPP || '';
+      // Fútbol 5
+      document.getElementById('cPrecio').value = c.PRECIO_HORA || '25000';
+      document.getElementById('cSenia').value = c.SENIA_SUGERIDA || '10000';
+      document.getElementById('cAp').value = c.HORA_APERTURA || '14';
+      document.getElementById('cCi').value = c.HORA_CIERRE || '23';
+      // Pádel
+      document.getElementById('cPrecioPadel').value = c.PRECIO_HORA_PADEL || '18000';
+      document.getElementById('cSeniaPadel').value = c.SENIA_SUGERIDA_PADEL || '6000';
+      document.getElementById('cApPadel').value = c.HORA_APERTURA_PADEL || '10';
+      document.getElementById('cCiPadel').value = c.HORA_CIERRE_PADEL || '23';
+      // Mercado Pago
+      document.getElementById('cMpActivo').value = (c.MP_ACTIVO || 'SI').toUpperCase() === 'NO' ? 'NO' : 'SI';
+      document.getElementById('cMpToken').value = c.MP_ACCESS_TOKEN || '';
+      // IA y Seguridad
+      document.getElementById('cGeminiKey').value = c.GEMINI_API_KEY || '';
+      document.getElementById('cPin').value = c.PIN_ADMIN || '';
+    }
+
+    async function guardarConfig() {
+      const config = {
+        NOMBRE_COMPLEJO: document.getElementById('cNombre').value,
+        TITULAR: document.getElementById('cTitular').value,
+        ALIAS: document.getElementById('cAlias').value,
+        CBU: document.getElementById('cCbu').value,
+        WHATSAPP: document.getElementById('cWsp').value,
+        PRECIO_HORA: document.getElementById('cPrecio').value,
+        SENIA_SUGERIDA: document.getElementById('cSenia').value,
+        HORA_APERTURA: document.getElementById('cAp').value,
+        HORA_CIERRE: document.getElementById('cCi').value,
+        PRECIO_HORA_PADEL: document.getElementById('cPrecioPadel').value,
+        SENIA_SUGERIDA_PADEL: document.getElementById('cSeniaPadel').value,
+        HORA_APERTURA_PADEL: document.getElementById('cApPadel').value,
+        HORA_CIERRE_PADEL: document.getElementById('cCiPadel').value,
+        MP_ACTIVO: document.getElementById('cMpActivo').value,
+        MP_ACCESS_TOKEN: document.getElementById('cMpToken').value.trim(),
+        GEMINI_API_KEY: document.getElementById('cGeminiKey').value.trim(),
+        PIN_ADMIN: document.getElementById('cPin').value
+      };
+      const res = await api({ action: 'adminGuardarConfig', config });
+      if (res.ok) {
+        ADMIN_PIN = config.PIN_ADMIN;
+        toast('Configuración guardada (Fútbol 5, Pádel y Mercado Pago)');
+        cargarDashboard();
+      }
+    }
+  </script>
+</body>
+</html>
